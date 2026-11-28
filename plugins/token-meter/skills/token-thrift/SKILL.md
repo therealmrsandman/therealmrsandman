@@ -51,7 +51,7 @@ The reply is these parts and ends after them. What you searched or double-checke
 | Situation | Thrifty move |
 |---|---|
 | Find a setting/symbol | Filtered grep first, then a line range |
-| Change part of a file | Read the target lines, then Edit, not Write; no full read-back after |
+| Change part of a file | Read the target lines, then Edit, not Write; no full-file read-back; a read of only the edited lines when the result's location or correctness matters |
 | Look inside a large file | Read with offset/limit at the grep hit |
 | Run tests / build / CI log | Pipe to `grep … \| head -30` or `tail -25` |
 | Context 70%+, mid-task | One line: suggest `/compact` |
