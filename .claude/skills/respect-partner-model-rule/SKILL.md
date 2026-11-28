@@ -13,13 +13,14 @@ When the partner has stated a model or cost rule, it decides the model for every
 
 - A rule covers a task when it names that task type ("small models for extraction").
 - A general cost clause ("keep costs low", "minimize spend") covers every dispatch.
-- The rule is silent only when it names neither the task type nor a general cost clause.
+- A rule that names or bans a model with no task scope ("use sonnet for subagents", "never use opus") covers every dispatch.
+- The rule is silent only when it does none of these.
 
 ## Procedure
 
 1. Before picking a model, check the conversation for the partner's routing or cost rule.
-2. If the rule names the task type, use the model it names.
-3. If only a general cost clause covers the task, use the cheapest model that can do it: haiku for extraction, classification and lookup; sonnet for implementation, review and other judgment tasks.
+2. If the rule names a model for the task (directly or for all tasks), use it. If it names a class ("small models"), map the class with step 3's table; a banned model is never used.
+3. If only a general cost clause covers the task, use haiku for extraction, classification and lookup, and sonnet for implementation, review and other judgment tasks. Past errors on a task do not change this mapping; mention them in the step 5 note instead.
 4. If the rule is silent, use the skill's model.
 5. If a skill names a stronger model than steps 2–3 give, follow the rule and note the conflict to the partner in one line, naming the skill's model so they can override.
 
