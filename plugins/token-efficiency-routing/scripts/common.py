@@ -58,8 +58,8 @@ def project_dir(data=None):
 def transcript_file(path):
     """Return the path of a .jsonl transcript inside ~/.claude, else None.
 
-    The returned path is taken from the folder listing, so only files that really sit
-    in the config folder are ever opened.
+    The result is looked up in an index built from the folder listing, so the path
+    returned is always one that the listing gave, never the input itself.
     """
     base = os.path.realpath(os.path.expanduser("~/.claude"))
     try:
@@ -68,12 +68,13 @@ def transcript_file(path):
         return None
     if not wanted.lower().endswith(".jsonl"):
         return None
+    index = {}
     for folder, _dirs, names in os.walk(base):
         for name in names:
-            candidate = os.path.join(folder, name)
-            if candidate == wanted:
-                return candidate
-    return None
+            if name.lower().endswith(".jsonl"):
+                listed = os.path.join(folder, name)
+                index[listed] = listed
+    return index.get(wanted)
 
 
 def read_input():
