@@ -31,22 +31,17 @@ def safe_file_path(path, extension=None):
         return None
 
 
-def safe_project_dir(path, trusted_root):
-    """Return normalized project dir if contained in trusted_root, else trusted_root."""
-    try:
-        base = os.path.realpath(os.path.abspath(os.fspath(trusted_root)))
-        candidate = os.path.realpath(os.path.abspath(os.fspath(path)))
-        if os.path.commonpath((base, candidate)) == base:
-            return candidate
-    except (TypeError, ValueError, OSError):
-        pass
-    return base
-
-
 def project_dir(data=None):
-    trusted_root = os.getcwd()
-    preferred = os.environ.get("CLAUDE_PROJECT_DIR") or (data or {}).get("cwd") or trusted_root
-    return safe_project_dir(preferred, trusted_root)
+    """Project folder: CLAUDE_PROJECT_DIR or the hook's cwd (both set by the harness), else the current folder."""
+    for candidate in (os.environ.get("CLAUDE_PROJECT_DIR"), (data or {}).get("cwd")):
+        if candidate:
+            try:
+                real = os.path.realpath(os.path.abspath(os.fspath(candidate)))
+            except (TypeError, ValueError, OSError):
+                continue
+            if os.path.isdir(real):
+                return real
+    return os.getcwd()
 
 
 def read_input():
@@ -57,12 +52,9 @@ def read_input():
         return {}
 
 
-def iter_jsonl(root, path):
+def iter_jsonl(path):
     """Yield each JSON object (dict) line of a .jsonl file; skip blank, bad or non-dict lines."""
-    joined = safe_join(root, path)
-    if joined is None:
-        return
-    safe_path = safe_file_path(joined, ".jsonl")
+    safe_path = safe_file_path(path, ".jsonl")
     if safe_path is None:
         return
     with open(safe_path, encoding="utf-8", errors="replace") as f:

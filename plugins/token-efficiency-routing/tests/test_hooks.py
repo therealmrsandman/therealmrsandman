@@ -102,4 +102,10 @@ run("recall.py", {"prompt": "x", "session_id": "s0"}, r)  # s0 was pruned; now i
 ids = list(json.load(open(os.path.join(r, STATS_REL)))["sessions"])
 check("stats pruned to 20 most recent", len(ids) == 20 and ids[-1] == "s0" and "s5" not in ids and "s6" in ids)
 
+# project_dir must use CLAUDE_PROJECT_DIR even when it is outside the current folder.
+from common import project_dir  # noqa: E402
+_outside = tempfile.mkdtemp()
+os.environ["CLAUDE_PROJECT_DIR"] = _outside
+check("project_dir uses CLAUDE_PROJECT_DIR outside cwd", os.path.realpath(project_dir()) == os.path.realpath(_outside))
+
 sys.exit(1 if FAIL else 0)
