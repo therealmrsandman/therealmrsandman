@@ -138,6 +138,24 @@ def load_stats(root):
         return {"sessions": {}}
 
 
+def _open_no_follow(path, create_only):
+    """Open path for writing without following a symbolic link, and without truncating.
+
+    create_only=True also fails if anything already exists at path, so a planted link cannot be used.
+    The lock file is opened without truncation, so its contents are never cleared.
+    """
+    flags = os.O_WRONLY | os.O_CREAT
+    if create_only:
+        flags |= os.O_EXCL
+    nofollow = getattr(os, "O_NOFOLLOW", 0)
+    if nofollow:
+        flags |= nofollow
+    elif os.path.islink(path):  # platforms without O_NOFOLLOW: refuse links up front
+        raise OSError(f"refusing to write through a symbolic link: {path}")
+    fd = os.open(path, flags, 0o600)
+    return os.fdopen(fd, "w", encoding="utf-8")
+
+
 def update_stats(root, fn):
     """Locked read-modify-write of the stats file, replaced atomically.
 
@@ -149,7 +167,7 @@ def update_stats(root, fn):
         if claude_dir is None or path is None:
             return
         os.makedirs(claude_dir, exist_ok=True)
-        with open(path + ".lock", "w") as lock:
+        with _open_no_follow(path + ".lock", create_only=False) as lock:
             try:
                 import fcntl
                 fcntl.flock(lock, fcntl.LOCK_EX)
@@ -161,8 +179,8 @@ def update_stats(root, fn):
             if isinstance(sessions, dict) and len(sessions) > MAX_SESSIONS:
                 stats["sessions"] = dict(list(sessions.items())[-MAX_SESSIONS:])
             tmp = f"{path}.{os.getpid()}.tmp"
-            with open(tmp, "w", encoding="utf-8") as f:
-                json.dump(stats, f)
+            with _open_no_follow(tmp, create_only=True) as f:
+                f.write(json.dumps(stats))
             os.replace(tmp, path)
     except Exception:
         pass

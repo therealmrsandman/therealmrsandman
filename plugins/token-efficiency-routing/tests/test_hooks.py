@@ -142,4 +142,13 @@ _p = subprocess.run([sys.executable, "-B", os.path.join(_copy, "scripts", "sessi
                     input="{}", capture_output=True, text=True, env=dict(os.environ), cwd=HOME)
 check("session_start survives a non-UTF-8 SKILL.md", _p.returncode == 0)
 
+# update_stats must not write through a symbolic link planted at the lock path.
+from common import update_stats  # noqa: E402
+_proj = project()
+os.makedirs(os.path.join(_proj, ".claude"), exist_ok=True)
+_victim = os.path.join(HOME, "victim.txt"); open(_victim, "w").write("keep me")
+os.symlink(_victim, os.path.join(_proj, ".claude", "token-efficiency-stats.json.lock"))
+update_stats(_proj, lambda s: s.setdefault("sessions", {}).update({"x": {}}))
+check("lock symlink does not truncate its target", open(_victim).read() == "keep me")
+
 sys.exit(1 if FAIL else 0)
