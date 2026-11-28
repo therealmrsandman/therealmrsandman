@@ -68,13 +68,13 @@ def transcript_file(path):
         return None
     if not wanted.lower().endswith(".jsonl"):
         return None
-    index = {}
     for folder, _dirs, names in os.walk(base):
         for name in names:
             if name.lower().endswith(".jsonl"):
                 listed = os.path.join(folder, name)
-                index[listed] = listed
-    return index.get(wanted)
+                if os.path.realpath(listed) == wanted:
+                    return listed
+    return None
 
 
 def read_input():
