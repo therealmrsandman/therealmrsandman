@@ -9,10 +9,8 @@
 - gh api search/issues needs "is:issue" in q (else HTTP 422) -> include it first try (2026-11-26)
 - Synced plugins disable as "<name>@synced": false in enabledPlugins; claude-code-guide lookup cost 125k tokens -> reuse this, no re-lookup (2026-11-26)
 - Planning or dispatch skills invoked with no work named -> ask for the spec or problem list before writing anything; do not guess scope (2026-11-26)
-- Each text-only pressure-test subagent cost ~79k tokens (subagent_tokens); batch scenarios and keep prompts short before spawning (2026-11-26)
-- 20-ticket label test (synthetic, my key): haiku 20/20, sonnet 20/20, opus 19/20 (missed #9 nonprofit discount -> billing). Each subagent ~79k tokens regardless of model; no cost saving shown (2026-11-26)
-- Text-only subagents sometimes end with no SubagentHandback; resend via SendMessage costs another run. Make the prompt demand the exact output lines first (2026-11-26)
-- Inline text-only subagent prompts for pressure tests ended without reports; file-based scenario (read file, write answer file) worked (2026-11-26)
+- Each text-only pressure-test subagent costs ~71-79k tokens regardless of model (20-ticket label test: haiku 20/20, sonnet 20/20, opus 19/20, missed #9 nonprofit discount -> billing); batch scenarios and keep prompts short (2026-11-28)
+- Text-only subagents with inline prompts sometimes end with no report; use a file-based scenario (read file, write answer file) and demand the exact output lines first (2026-11-28)
 - Pressure-test prompts not saved to disk can't be rerun exactly -> save every scenario file in the scratchpad at creation (2026-11-26)
 ## state
 - Routing skill at .claude/skills/respect-partner-model-rule (committed; branch kept, remote recreated by push). Tests: pre-fix B runs haiku, sonnet x3 (baseline opus); v2 text (2026-11-27, 1 rep each) A haiku, B sonnet + opus note, C haiku + sonnet offer. 2026-11-28 review fix added model-only rules to "covers" and past-error handling; v3 B on that text (2026-11-28, 3 reps, ~71k tokens each): sonnet x3, RULE partner, every note names opus. Pass; stable. v3 A haiku (note none), v3 C haiku (note mentions past errors, offers sonnet) — 1 rep each, all RULE partner; all scenarios pass on current text.
