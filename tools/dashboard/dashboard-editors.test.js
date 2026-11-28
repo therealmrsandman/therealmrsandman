@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage(); const errs = [];
   p.on('pageerror', e => errs.push(e.message));
-  await p.goto('file://' + path.resolve(__dirname, '..', 'dashboard.html'));
+  await p.goto('file://' + path.resolve(__dirname, 'dashboard.html'));
   const seed = () => p.evaluate(() => {
     sections = [{ id: 'todo', name: 'Todo' }];
     tasks = { todo: [{ id: 't1', title: 'One', note: '', subtasks: [{ text: 'a', checked: false }], checked: false, section: 'todo' }] };
