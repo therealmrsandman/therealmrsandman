@@ -2,17 +2,18 @@
 import os
 import re
 
-from common import MEMORY_REL, memory_sections, project_dir, read_input
+from common import MEMORY_REL, memory_sections, project_dir, read_input, safe_join
 
 data = read_input()
 plugin_root = os.environ.get("CLAUDE_PLUGIN_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-skill = os.path.join(plugin_root, "skills", "token-efficiency-routing", "SKILL.md")
+skill = safe_join(plugin_root, "skills", "token-efficiency-routing", "SKILL.md")
 
 try:
-    text = open(skill, encoding="utf-8").read()
-    text = re.sub(r"\A---\n.*?\n---\n", "", text, flags=re.S).strip()
-    print("Token-efficiency rules (already loaded; do not invoke the skill again):\n")
-    print(text)
+    if skill is not None:
+        text = open(skill, encoding="utf-8").read()
+        text = re.sub(r"\A---\n.*?\n---\n", "", text, flags=re.S).strip()
+        print("Token-efficiency rules (already loaded; do not invoke the skill again):\n")
+        print(text)
 except OSError:
     pass
 

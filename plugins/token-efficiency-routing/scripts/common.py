@@ -8,6 +8,29 @@ STATS_REL = os.path.join(".claude", "token-efficiency-stats.json")
 MAX_SESSIONS = 20  # stats keep only the most recent sessions
 
 
+def safe_join(root, *parts):
+    """Return a real, normalized path contained within root, or None."""
+    try:
+        base = os.path.realpath(os.path.abspath(os.fspath(root)))
+        candidate = os.path.realpath(os.path.abspath(os.path.join(base, *parts)))
+        if os.path.commonpath((base, candidate)) == base:
+            return candidate
+    except (TypeError, ValueError, OSError):
+        pass
+    return None
+
+
+def safe_file_path(path, extension=None):
+    """Return a normalized absolute file path, with an optional required extension."""
+    try:
+        normalized = os.path.realpath(os.path.abspath(os.fspath(path)))
+        if extension and not normalized.lower().endswith(extension.lower()):
+            return None
+        return normalized
+    except (TypeError, ValueError, OSError):
+        return None
+
+
 def project_dir(data=None):
     return os.environ.get("CLAUDE_PROJECT_DIR") or (data or {}).get("cwd") or os.getcwd()
 
@@ -22,7 +45,10 @@ def read_input():
 
 def iter_jsonl(path):
     """Yield each JSON object (dict) line of a .jsonl file; skip blank, bad or non-dict lines."""
-    with open(path, encoding="utf-8", errors="replace") as f:
+    safe_path = safe_file_path(path, ".jsonl")
+    if safe_path is None:
+        return
+    with open(safe_path, encoding="utf-8", errors="replace") as f:
         for raw in f:
             try:
                 entry = json.loads(raw)
@@ -34,7 +60,9 @@ def iter_jsonl(path):
 
 def memory_sections(root):
     """Return {heading: [lines]} for .claude/memory.md, or {} if missing."""
-    path = os.path.join(root, MEMORY_REL)
+    path = safe_join(root, MEMORY_REL)
+    if path is None:
+        return {}
     if not os.path.isfile(path):
         return {}
     sections, heading = {}, ""
@@ -51,7 +79,10 @@ def memory_sections(root):
 
 def load_stats(root):
     try:
-        with open(os.path.join(root, STATS_REL), encoding="utf-8") as f:
+        path = safe_join(root, STATS_REL)
+        if path is None:
+            return {"sessions": {}}
+        with open(path, encoding="utf-8") as f:
             return json.load(f)
     except Exception:
         return {"sessions": {}}
@@ -63,8 +94,11 @@ def update_stats(root, fn):
     Sessions are kept in least- to most-recently-used order; only the last MAX_SESSIONS stay.
     """
     try:
-        os.makedirs(os.path.join(root, ".claude"), exist_ok=True)
-        path = os.path.join(root, STATS_REL)
+        claude_dir = safe_join(root, ".claude")
+        path = safe_join(root, STATS_REL)
+        if claude_dir is None or path is None:
+            return
+        os.makedirs(claude_dir, exist_ok=True)
         with open(path + ".lock", "w") as lock:
             try:
                 import fcntl

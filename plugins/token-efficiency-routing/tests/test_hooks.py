@@ -61,6 +61,10 @@ rc2, _ = run("stop.py", {"transcript_path": bad.name}, p)
 rc3, _ = run("stop.py", {"transcript_path": None}, p)
 check("odd input exit 0", (rc1, rc2, rc3) == (0, 0, 0))
 
+# 4b. path-like hook inputs outside the .jsonl format are ignored
+rc4, _ = run("stop.py", {"transcript_path": "/tmp/not-a-transcript.txt"}, p)
+check("non-jsonl transcript ignored", rc4 == 0)
+
 # 5. /token-report counts subagent transcripts
 q = project()
 d = tempfile.mkdtemp(); main = os.path.join(d, "sid.jsonl")
