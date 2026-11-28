@@ -23,6 +23,7 @@ sid = os.environ.get("CLAUDE_CODE_SESSION_ID") or stats.get("last")
 s = sessions.get(sid, {}) if isinstance(sessions, dict) else {}
 
 main = s.get("transcript") if isinstance(s, dict) else None
+main = safe_join(root, main)
 main = safe_file_path(main, ".jsonl")
 if main is None or not os.path.isfile(main):
     print(NO_DATA)
@@ -30,7 +31,14 @@ if main is None or not os.path.isfile(main):
 # Subagent transcripts live in <transcript dir>/<session id>/subagents/*.jsonl.
 subagents_dir = safe_join(main[:-6], "subagents")
 agent_files = glob.glob(os.path.join(subagents_dir, "*.jsonl")) if subagents_dir is not None else []
-files = [main] + sorted(filter(None, (safe_file_path(path, ".jsonl") for path in agent_files)))
+files = [
+    main
+] + sorted(
+    filter(
+        None,
+        (safe_file_path(safe_join(root, path), ".jsonl") for path in agent_files),
+    )
+)
 
 usage, seen = dict.fromkeys(FIELDS, 0), set()
 turns = 0
