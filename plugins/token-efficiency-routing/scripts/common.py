@@ -44,8 +44,8 @@ def safe_project_dir(path, trusted_root):
 
 
 def project_dir(data=None):
-    trusted_root = os.environ.get("CLAUDE_WORKSPACE_ROOT") or os.getcwd()
-    preferred = os.environ.get("CLAUDE_PROJECT_DIR") or (data or {}).get("cwd") or os.getcwd()
+    trusted_root = os.getcwd()
+    preferred = os.environ.get("CLAUDE_PROJECT_DIR") or (data or {}).get("cwd") or trusted_root
     return safe_project_dir(preferred, trusted_root)
 
 
