@@ -32,20 +32,28 @@ def safe_file_path(path, extension=None):
 
 
 def project_dir(data=None):
-    """Project folder: CLAUDE_PROJECT_DIR or the hook's cwd (both set by the harness), else the current folder."""
-    trusted_base = os.path.realpath(os.path.abspath(os.getcwd()))
+    """Project folder: CLAUDE_PROJECT_DIR (set by the harness), else the hook's cwd, else the current folder."""
     for candidate in (os.environ.get("CLAUDE_PROJECT_DIR"), (data or {}).get("cwd")):
         if candidate:
             try:
                 real = os.path.realpath(os.path.abspath(os.fspath(candidate)))
-            except (TypeError, ValueError, OSError):
-                continue
-            try:
-                if os.path.isdir(real) and os.path.commonpath((trusted_base, real)) == trusted_base:
+                if os.path.isdir(real):
                     return real
             except (TypeError, ValueError, OSError):
                 continue
-    return trusted_base
+    return os.getcwd()
+
+
+def transcript_file(path):
+    """Return the real path of a .jsonl transcript inside Claude's config folder, else None."""
+    try:
+        base = os.path.realpath(os.path.expanduser(os.environ.get("CLAUDE_CONFIG_DIR") or "~/.claude"))
+        real = os.path.realpath(os.path.abspath(os.fspath(path)))
+        if real.lower().endswith(".jsonl") and os.path.commonpath((base, real)) == base:
+            return real
+    except (TypeError, ValueError, OSError):
+        pass
+    return None
 
 
 def read_input():
@@ -58,7 +66,7 @@ def read_input():
 
 def iter_jsonl(path):
     """Yield each JSON object (dict) line of a .jsonl file; skip blank, bad or non-dict lines."""
-    safe_path = safe_file_path(path, ".jsonl")
+    safe_path = transcript_file(path)
     if safe_path is None:
         return
     with open(safe_path, encoding="utf-8", errors="replace") as f:

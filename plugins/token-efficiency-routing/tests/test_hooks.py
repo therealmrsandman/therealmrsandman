@@ -2,11 +2,13 @@
 import json, os, subprocess, sys, tempfile, threading
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CONFIG = tempfile.mkdtemp()  # stands in for ~/.claude: transcripts must live here
+os.environ["CLAUDE_CONFIG_DIR"] = CONFIG
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 from common import MEMORY_REL, STATS_REL  # noqa: E402
 
 def run(script, payload, proj, session=None):
-    env = dict(os.environ, CLAUDE_PLUGIN_ROOT=ROOT, CLAUDE_PROJECT_DIR=proj)
+    env = dict(os.environ, CLAUDE_PLUGIN_ROOT=ROOT, CLAUDE_PROJECT_DIR=proj, CLAUDE_CONFIG_DIR=CONFIG)
     env.pop("CLAUDE_CODE_SESSION_ID", None)  # tests must not see the session running them
     if session:
         env["CLAUDE_CODE_SESSION_ID"] = session
@@ -21,7 +23,7 @@ def project(memory=""):
     return d
 
 def transcript(entries):
-    f = tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False)
+    f = tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False, dir=CONFIG)
     f.write("\n".join(json.dumps(e) for e in entries)); f.close()
     return f.name
 
@@ -56,7 +58,7 @@ check("stats concurrent prompts == 20", n == 20)
 
 # 4. robustness: odd input never crashes
 rc1, _ = run("recall.py", {"prompt": None}, p)
-bad = tempfile.NamedTemporaryFile("wb", suffix=".jsonl", delete=False); bad.write(b'\xff\xfe{bad\n'); bad.close()
+bad = tempfile.NamedTemporaryFile("wb", suffix=".jsonl", delete=False, dir=CONFIG); bad.write(b'\xff\xfe{bad\n'); bad.close()
 rc2, _ = run("stop.py", {"transcript_path": bad.name}, p)
 rc3, _ = run("stop.py", {"transcript_path": None}, p)
 check("odd input exit 0", (rc1, rc2, rc3) == (0, 0, 0))
@@ -67,7 +69,7 @@ check("non-jsonl transcript ignored", rc4 == 0)
 
 # 5. /token-report counts subagent transcripts
 q = project()
-d = tempfile.mkdtemp(); main = os.path.join(d, "sid.jsonl")
+d = tempfile.mkdtemp(dir=CONFIG); main = os.path.join(d, "sid.jsonl")  # transcripts live in the config folder
 os.makedirs(os.path.join(d, "sid", "subagents"))
 u = lambda i: json.dumps({"message": {"id": i, "usage": {"output_tokens": 100}}}) + "\n"
 open(main, "w").write(u("a")); open(os.path.join(d, "sid", "subagents", "x.jsonl"), "w").write(u("b"))
@@ -107,5 +109,11 @@ from common import project_dir  # noqa: E402
 _outside = tempfile.mkdtemp()
 os.environ["CLAUDE_PROJECT_DIR"] = _outside
 check("project_dir uses CLAUDE_PROJECT_DIR outside cwd", os.path.realpath(project_dir()) == os.path.realpath(_outside))
+# iter_jsonl must refuse a transcript outside the config folder, and read one inside it.
+from common import iter_jsonl  # noqa: E402
+_outside_t = tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False); _outside_t.write('{"a": 1}\n'); _outside_t.close()
+check("transcript outside config folder is refused", list(iter_jsonl(_outside_t.name)) == [])
+_inside_t = os.path.join(CONFIG, "inside.jsonl"); open(_inside_t, "w").write('{"a": 1}\n')
+check("transcript inside config folder is read", list(iter_jsonl(_inside_t)) == [{"a": 1}])
 
 sys.exit(1 if FAIL else 0)
