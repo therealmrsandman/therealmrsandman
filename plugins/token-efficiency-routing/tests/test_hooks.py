@@ -4,8 +4,10 @@ import json, os, subprocess, sys, tempfile, threading
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HOME = tempfile.mkdtemp()  # stands in for the user's home folder: projects and transcripts must live under it
 os.environ["HOME"] = HOME
-CONFIG = os.path.join(HOME, ".claude")  # stands in for ~/.claude
-os.makedirs(CONFIG)
+DEFAULT_CONFIG = os.path.join(HOME, ".claude")  # the default ~/.claude
+os.makedirs(DEFAULT_CONFIG)
+CONFIG = tempfile.mkdtemp(dir=HOME)  # the config folder under test, set through CLAUDE_CONFIG_DIR
+os.environ["CLAUDE_CONFIG_DIR"] = CONFIG
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 from common import MEMORY_REL, STATS_REL  # noqa: E402
 
@@ -115,14 +117,22 @@ check("project_dir uses CLAUDE_PROJECT_DIR when it is the current folder", os.pa
 _sub = os.path.join(_inside_home, "sub"); os.makedirs(_sub); os.chdir(_sub)
 check("project_dir uses CLAUDE_PROJECT_DIR when it is a parent of the current folder", os.path.realpath(project_dir()) == os.path.realpath(_inside_home))
 os.chdir(_here)
-_outside = tempfile.mkdtemp()  # outside home: must not be trusted
+_outside = tempfile.mkdtemp()  # not the current folder or a parent: must not be trusted
 os.environ["CLAUDE_PROJECT_DIR"] = _outside
-check("project_dir ignores CLAUDE_PROJECT_DIR outside home", os.path.realpath(project_dir()) == os.path.realpath(os.getcwd()))
+check("project_dir ignores CLAUDE_PROJECT_DIR outside the current folder", os.path.realpath(project_dir()) == os.path.realpath(os.getcwd()))
 # iter_jsonl must refuse a transcript outside the config folder, and read one inside it.
 from common import iter_jsonl  # noqa: E402
 _outside_t = tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False); _outside_t.write('{"a": 1}\n'); _outside_t.close()
 check("transcript outside config folder is refused", list(iter_jsonl(_outside_t.name)) == [])
 _inside_t = os.path.join(CONFIG, "inside.jsonl"); open(_inside_t, "w").write('{"a": 1}\n')
+from common import _transcript_listing  # noqa: E402
+_transcript_listing.cache_clear()  # the listing is cached per process; this process listed the folder before the file existed
 check("transcript inside config folder is read", list(iter_jsonl(_inside_t)) == [{"a": 1}])
+# with CLAUDE_CONFIG_DIR set, the default ~/.claude folder is no longer read
+_default_t = os.path.join(DEFAULT_CONFIG, "default.jsonl"); open(_default_t, "w").write('{"a": 1}\n')
+check("default ~/.claude ignored when CLAUDE_CONFIG_DIR is set", list(iter_jsonl(_default_t)) == [])
+os.environ.pop("CLAUDE_CONFIG_DIR")
+check("default ~/.claude read when CLAUDE_CONFIG_DIR is unset", list(iter_jsonl(_default_t)) == [{"a": 1}])
+os.environ["CLAUDE_CONFIG_DIR"] = CONFIG
 
 sys.exit(1 if FAIL else 0)

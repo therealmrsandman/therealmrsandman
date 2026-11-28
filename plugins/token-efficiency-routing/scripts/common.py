@@ -1,4 +1,5 @@
 """Shared helpers for token-efficiency-routing hooks. Standard library only."""
+import functools
 import json
 import os
 import sys
@@ -55,25 +56,33 @@ def project_dir(data=None):
     return cwd
 
 
-def transcript_file(path):
-    """Return the path of a .jsonl transcript inside ~/.claude, else None.
+@functools.lru_cache(maxsize=None)
+def _transcript_listing(base):
+    """All .jsonl files under base, from one folder walk per process."""
+    listed = []
+    for folder, _dirs, names in os.walk(base):
+        for name in names:
+            if name.lower().endswith(".jsonl"):
+                listed.append(os.path.join(folder, name))
+    return tuple(listed)
 
-    The result is looked up in an index built from the folder listing, so the path
-    returned is always one that the listing gave, never the input itself.
+
+def transcript_file(path):
+    """Return the path of a .jsonl transcript in the config folder, else None.
+
+    The config folder is CLAUDE_CONFIG_DIR when set, otherwise ~/.claude. The returned path
+    is the one the folder listing gave for that file, never the input itself.
     """
-    base = os.path.realpath(os.path.expanduser("~/.claude"))
+    base = os.path.realpath(os.path.expanduser(os.environ.get("CLAUDE_CONFIG_DIR") or "~/.claude"))
     try:
         wanted = os.path.realpath(os.path.abspath(os.fspath(path)))
     except (TypeError, ValueError, OSError):
         return None
     if not wanted.lower().endswith(".jsonl"):
         return None
-    for folder, _dirs, names in os.walk(base):
-        for name in names:
-            if name.lower().endswith(".jsonl"):
-                listed = os.path.join(folder, name)
-                if os.path.realpath(listed) == wanted:
-                    return listed
+    for listed in _transcript_listing(base):
+        if os.path.realpath(listed) == wanted:
+            return listed
     return None
 
 
