@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 .claude/token-efficiency-stats.json
 .claude/token-efficiency-stats.json.lock
+.claude/worktrees/
+.claude/memory.md

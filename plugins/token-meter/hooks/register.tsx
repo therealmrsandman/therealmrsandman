@@ -7,7 +7,7 @@ import type {
   SessionRateLimit,
 } from 'claude-code'
 
-import type { Budget, Reading, Stats, ToolCost } from '../types'
+import type { Budget, Reading, Stats, ToolCost, Turn } from '../types'
 
 const reading = atom({ plugin: 'token-meter', key: 'reading' } as const, null)
 const warned = atom({ plugin: 'token-meter', key: 'warned' } as const, 0)
@@ -21,9 +21,17 @@ const EMPTY_STATS: Stats = { peakPercent: 0, peakTokens: 0, compactions: 0, turn
 const stats = atom({ plugin: 'token-meter', key: 'stats' } as const, EMPTY_STATS)
 // Set once auto-compaction ran for the current crossing; cleared when context drops below the threshold.
 const autoCompacted = atom({ plugin: 'token-meter', key: 'autoCompacted' } as const, false)
+// The current main-loop turn, or the last one until a reset: its number and the context size it started from (null until a reading sets it).
+// Readings between turns add to the last turn until session.start or /clear resets it; before the first turn each reading is its own step.
+type TurnState = { id: number; base: number | null }
+const turn = atom({ plugin: 'token-meter', key: 'turn' } as const, null as TurnState | null)
+const turnSeq = atom({ plugin: 'token-meter', key: 'turnSeq' } as const, 0)
+// The last turn that fired a spike toast, so a turn warns once however many readings it takes.
+const spiked = atom({ plugin: 'token-meter', key: 'spiked' } as const, 0)
 
-// Budget levels (%) that fire a one-time toast.
-const BUDGET_LEVELS = [80, 100]
+// Budget levels (%) that fire a one-time toast. The first also turns the band red.
+const BUDGET_LEVELS = [80, 100] as const
+const [BUDGET_RED] = BUDGET_LEVELS
 
 // One turn adding more than this share of the window fires a spike toast.
 const SPIKE = 0.15
@@ -31,9 +39,18 @@ const SPIKE = 0.15
 const CHARS_PER_TOKEN = 4
 
 // Context-fill levels (%) that trigger a one-time nudge toast.
-const THRESHOLDS = [50, 70, 85]
+const THRESHOLDS = [50, 70, 85] as const
+const [, CTX_HIGH, CTX_FULL] = THRESHOLDS
+// The band turns yellow from this fill (%); red from CTX_FULL.
+const CTX_YELLOW = 60
 
-const k = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` : `${n}`)
+// From 999_500 the "k" form would round to "1000k", so it switches to millions there.
+const k = (n: number) =>
+  n >= 999_500
+    ? `${(n / 1e6).toFixed(1)}m`
+    : n >= 1000
+      ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k`
+      : `${n}`
 
 const bar = (pct: number, width = 10) => {
   const filled = Math.max(0, Math.min(width, Math.round((pct / 100) * width)))
@@ -43,26 +60,24 @@ const bar = (pct: number, width = 10) => {
 const money = (n: number) => `$${n.toFixed(2)}`
 const fmtBudget = (b: Budget) => (b.kind === 'usd' ? money(b.limit) : `${k(b.limit)} tokens`)
 
-const budgetPct = (b: Budget, r: Reading, used: number) =>
-  Math.round(((b.kind === 'usd' ? (r.usd ?? 0) : used) / b.limit) * 100)
+const budgetPct = (b: Budget, usd: number | null, used: number) =>
+  Math.round(((b.kind === 'usd' ? (usd ?? 0) : used) / b.limit) * 100)
+
+const toBudget = (kind: Budget['kind'], n: number): Budget | 'off' | null => {
+  if (n === 0) return 'off'
+  const b: Budget = { kind, limit: n }
+  return isBudget(b) ? b : null
+}
 
 // "$5", "5$", "2.50$" are dollars; "200000", "200k", "1.5m" are tokens.
 const parseBudget = (raw: string): Budget | 'off' | null => {
   const s = raw.trim().toLowerCase().replace(/,/g, '')
   if (['off', 'clear', 'none'].includes(s)) return 'off'
   const usd = /^\$\s*(\d+(?:\.\d+)?)$|^(\d+(?:\.\d+)?)\s*\$$/.exec(s)
-  if (usd) {
-    const n = Number(usd[1] ?? usd[2])
-    if (n === 0) return 'off'
-    const b: Budget = { kind: 'usd', limit: n }
-    return isBudget(b) ? b : null
-  }
+  if (usd) return toBudget('usd', Number(usd[1] ?? usd[2]))
   const tok = /^(\d+(?:\.\d+)?)\s*([km]?)$/.exec(s)
   if (!tok) return null
-  const n = Math.round(Number(tok[1]) * (tok[2] === 'k' ? 1e3 : tok[2] === 'm' ? 1e6 : 1))
-  if (n === 0) return 'off'
-  const b: Budget = { kind: 'tokens', limit: n }
-  return isBudget(b) ? b : null
+  return toBudget('tokens', Math.round(Number(tok[1]) * (tok[2] === 'k' ? 1e3 : tok[2] === 'm' ? 1e6 : 1)))
 }
 
 const isBudget = (v: unknown): v is Budget =>
@@ -73,21 +88,39 @@ const isBudget = (v: unknown): v is Budget =>
   (v as Budget).limit > 0 &&
   (v as Budget).limit <= Number.MAX_SAFE_INTEGER
 
-const colorFor = (pct: number) => (pct >= 85 ? 'red' : pct >= 60 ? 'yellow' : 'green')
+const colorFor = (pct: number) => (pct >= CTX_FULL ? 'red' : pct >= CTX_YELLOW ? 'yellow' : 'green')
 
 const tip = (pct: number) =>
-  pct >= 85
+  pct >= CTX_FULL
     ? 'Context nearly full: /compact now, or /clear if the task is done.'
-    : pct >= 70
-      ? 'Context over 70%: consider /compact to cut the cost of every turn.'
+    : pct >= CTX_HIGH
+      ? `Context over ${CTX_HIGH}%: consider /compact to cut the cost of every turn.`
       : 'Context past half: /clear between unrelated tasks keeps turns cheap.'
+
+// The context size new growth counts from: the last reading, unless compaction or /clear made the next one a fresh base.
+const baseOf = (r: Reading | null) => (r && !r.rebase ? r.tokens : null)
+
+// Every baseline/reset decision for one reading. step: growth since the last reading (the spend), 0 when there is
+// no usable base. base: where the current turn's growth counts from; it restarts at this reading when the turn has
+// none yet or a rebase came since. reset: the turn's base moved and must be written back.
+// With no turn yet (or after a reset) the reading's growth is just its step.
+const advance = (prev: Reading | null, tokens: number, cur: TurnState | null) => {
+  const from = baseOf(prev)
+  const step = from === null ? 0 : tokens - from
+  if (!cur) return { step, base: null, turnDelta: step, reset: false }
+  const base = cur.base === null || prev?.rebase ? tokens : cur.base
+  return { step, base, turnDelta: tokens - base, reset: base !== cur.base }
+}
 
 type Usage = { context: SessionContextUsage; cost?: SessionCost; rateLimits: SessionRateLimit[] }
 
 // Shared by session.start and session.measure. autoAt is the auto-compaction threshold (0 = off).
 async function measure($: EngineInterface, u: Usage, autoAt: number) {
-  const prev = await read($, reading)
+  const [prev, [biggest], cur] = await Promise.all([read($, reading), read($, tools), read($, turn)])
   const tokens = u.context.tokens ?? 0
+  // Growth since the last reading feeds the spend; growth since the turn began is the turn's size.
+  const { step, base, turnDelta, reset } = advance(prev, tokens, cur)
+  if (cur && reset) await update($, turn, () => ({ id: cur.id, base }))
   const percent =
     u.context.percent ?? (u.context.window > 0 ? Math.round((tokens / u.context.window) * 100) : 0)
   const top = [...u.rateLimits].sort((a, b) => b.percentUsed - a.percentUsed)[0]
@@ -97,30 +130,26 @@ async function measure($: EngineInterface, u: Usage, autoAt: number) {
     percent,
     usd: u.cost ? u.cost.usd : null,
     limit: top ? { kind: top.kind, percentUsed: top.percentUsed } : null,
-    turnDelta: prev && !prev.rebase ? tokens - prev.tokens : 0,
+    turnDelta,
   }
   await update($, reading, () => next)
   // Any reading under the threshold re-arms auto-compaction, even mid-turn.
   if (autoAt > 0 && percent < autoAt) await update($, autoCompacted, () => false)
 
-  const biggest = (await read($, tools))[0]
   await update($, stats, st => ({
     ...st,
     peakPercent: Math.max(st.peakPercent, percent),
     peakTokens: Math.max(st.peakTokens, tokens),
-    turns:
-      next.turnDelta > 0
-        ? [...st.turns, { delta: next.turnDelta, ...(biggest ? { tool: biggest.name } : {}) }]
-            .sort((a, b) => b.delta - a.delta)
-            .slice(0, 3)
-        : st.turns,
+    turns: next.turnDelta > 0 ? topTurns(st.turns, next.turnDelta, cur?.id, biggest?.name) : st.turns,
   }))
 
   const alerts: string[] = []
-  const used = await update($, spent, n => n + Math.max(0, next.turnDelta))
-  const b = await read($, budget)
+  const [used, b] = await Promise.all([
+    update($, spent, n => n + Math.max(0, step)),
+    read($, budget),
+  ])
   if (b) {
-    const pct = budgetPct(b, next, used)
+    const pct = budgetPct(b, next.usd, used)
     const level = BUDGET_LEVELS.filter(l => pct >= l).pop() ?? 0
     if (level > (await read($, budgetWarned))) {
       await update($, budgetWarned, () => level)
@@ -132,11 +161,11 @@ async function measure($: EngineInterface, u: Usage, autoAt: number) {
     }
   }
 
-  if (next.window > 0 && next.turnDelta > next.window * SPIKE) {
-    const top = (await read($, tools))[0]
+  if (next.window > 0 && next.turnDelta > next.window * SPIKE && !(cur && (await read($, spiked)) === cur.id)) {
+    if (cur) await update($, spiked, () => cur.id)
     alerts.push(
       `Token spike: +${k(next.turnDelta)} in one turn (${Math.round((next.turnDelta / next.window) * 100)}% of the window)` +
-        (top ? `, mostly ${top.name}.` : '.'),
+        (biggest ? `, mostly ${biggest.name}.` : '.'),
     )
   }
 
@@ -149,12 +178,21 @@ async function measure($: EngineInterface, u: Usage, autoAt: number) {
   $.ui.status(`ctx ${percent}% · ${k(tokens)}`)
 }
 
+// Keep the three biggest turns. A reading inside a turn replaces that turn's entry rather than adding one,
+// so after a compaction mid-turn the entry follows the restarted growth, like the band does.
+const topTurns = (turns: Turn[], delta: number, id: number | undefined, tool: string | undefined): Turn[] => {
+  const same = id === undefined ? undefined : turns.find(t => t.id === id)
+  const entry: Turn = { delta, ...(id !== undefined ? { id } : {}), ...(tool ? { tool } : same?.tool ? { tool: same.tool } : {}) }
+  return [...turns.filter(t => t !== same), entry].sort((a, b) => b.delta - a.delta).slice(0, 3)
+}
+
 // A new session or /clear starts the meter's per-conversation counters over.
 // A dollar budget's warnings survive /clear: est. cost is session-wide, so it would only re-toast.
 async function resetConversation($: EngineInterface, keepUsdWarnings: boolean) {
   await update($, warned, () => 0)
   await update($, tools, () => [])
   await update($, autoCompacted, () => false)
+  await update($, turn, () => null)
   await update($, spent, () => 0)
   await update($, stats, () => EMPTY_STATS)
   const b = await read($, budget)
@@ -163,9 +201,7 @@ async function resetConversation($: EngineInterface, keepUsdWarnings: boolean) {
 
 // A short, copy-pasteable summary of the session.
 async function report($: EngineInterface) {
-  const r = await read($, reading)
-  const st = await read($, stats)
-  const b = await read($, budget)
+  const [r, st, b, used] = await Promise.all([read($, reading), read($, stats), read($, budget), read($, spent)])
   const window = r?.window ?? 0
   const lines = [
     'Token meter report',
@@ -175,7 +211,7 @@ async function report($: EngineInterface) {
     `Compactions: ${st.compactions}`,
     `Biggest turns: ${st.turns.length ? st.turns.map(t => `+${k(t.delta)}${t.tool ? ` (${t.tool})` : ''}`).join(', ') : 'none yet'}`,
   ]
-  if (b) lines.push(`Budget: ${budgetPct(b, r ?? { tokens: 0, window, percent: 0, usd: null, limit: null, turnDelta: 0 }, await read($, spent))}% of ${fmtBudget(b)}`)
+  if (b) lines.push(`Budget: ${budgetPct(b, r?.usd ?? null, used)}% of ${fmtBudget(b)}`)
   return lines.join('\n')
 }
 
@@ -215,9 +251,13 @@ export const register: Register = (on, options) => {
     return next(e)
   })
 
-  // Each turn starts a fresh top-3 list of its biggest tool results.
+  // Each turn starts a fresh top-3 list of its biggest tool results and measures growth from the current reading.
   on('turn.start', async ($, e, next) => {
-    if (e.agentId === undefined) await update($, tools, () => [])
+    if (e.agentId === undefined) {
+      const [r, id] = await Promise.all([read($, reading), update($, turnSeq, n => n + 1)])
+      await update($, tools, () => [])
+      await update($, turn, () => ({ id, base: baseOf(r) }))
+    }
     return next(e)
   })
 
@@ -231,7 +271,7 @@ export const register: Register = (on, options) => {
   })
 
   // Count compactions that happened (not skipped, not precomputed) in the main loop.
-  // The context shrank outside any turn, so the next reading is a fresh base: no growth, spike or spend.
+  // Compaction shrank the context, so the next reading is a fresh base: no growth, spike or spend.
   on('session.compact', async ($, e, next) => {
     const r = await next(e)
     if (e.agentId === undefined && e.trigger !== 'precompute' && 'messages' in r) {
@@ -292,13 +332,17 @@ export const register: Register = (on, options) => {
   })
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
-    const r = await read($, reading)
-    if (e.props.hasSurvey || r === null || (await read($, isHidden))) return next(e)
+    const [r, hidden, top, b, used] = await Promise.all([
+      read($, reading),
+      read($, isHidden),
+      read($, tools),
+      read($, budget),
+      read($, spent),
+    ])
+    if (e.props.hasSurvey || r === null || hidden) return next(e)
 
-    const top = await read($, tools)
-    const b = await read($, budget)
-    const bPct = b ? budgetPct(b, r, await read($, spent)) : 0
-    const color = b && bPct >= 80 ? 'red' : colorFor(r.percent)
+    const bPct = b ? budgetPct(b, r.usd, used) : 0
+    const color = b && bPct >= BUDGET_RED ? 'red' : colorFor(r.percent)
     const { Box, Text } = $.ui.resolve(e)
     const head = `${bar(r.percent)} ${r.percent}%`
     // Highest priority first; segments are dropped from the end until the row fits.
@@ -306,12 +350,19 @@ export const register: Register = (on, options) => {
       `ctx ${k(r.tokens)}/${k(r.window)}`,
       b ? `budget ${bPct}% of ${fmtBudget(b)}` : '',
       r.turnDelta > 0 ? `+${k(r.turnDelta)} last turn` : '',
-      r.usd !== null ? `~$${r.usd.toFixed(2)} est.` : '',
+      r.usd !== null ? `~${money(r.usd)} est.` : '',
       top.length ? `top: ${top.map(t => `${t.name} ${k(t.tokens)}`).join(', ')}` : '',
       r.limit ? `${r.limit.kind.replace(/_/g, '-')} limit ${Math.round(r.limit.percentUsed)}%` : '',
     ].filter(Boolean)
     const line = () => segs.map(x => `  ${x}`).join('')
     while (segs.length > 1 && head.length + line().length > e.props.bodyColumns) segs.pop()
+    // Still too wide with one segment: cut it short with "…" rather than overflow.
+    const room = e.props.bodyColumns - head.length - 2 // 2 = the segment's leading spaces
+    const [only = ''] = segs
+    if (only.length > room) {
+      if (room > 1) segs[0] = `${only.slice(0, room - 1)}…`
+      else segs.pop()
+    }
 
     return (
       <Box flexDirection="row">
