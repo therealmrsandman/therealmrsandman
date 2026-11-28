@@ -106,18 +106,16 @@ run("recall.py", {"prompt": "x", "session_id": "s0"}, r)  # s0 was pruned; now i
 ids = list(json.load(open(os.path.join(r, STATS_REL)))["sessions"])
 check("stats pruned to 20 most recent", len(ids) == 20 and ids[-1] == "s0" and "s5" not in ids and "s6" in ids)
 
-# project_dir must use CLAUDE_PROJECT_DIR even when it is outside the current folder.
+# project_dir is the current folder; CLAUDE_PROJECT_DIR is not read.
 from common import project_dir  # noqa: E402
-_inside_home = tempfile.mkdtemp(dir=HOME)
-os.environ["CLAUDE_PROJECT_DIR"] = _inside_home
-_here = os.getcwd(); os.chdir(_inside_home)
-check("project_dir uses CLAUDE_PROJECT_DIR when it is the current folder", os.path.realpath(project_dir()) == os.path.realpath(_inside_home))
-_sub = os.path.join(_inside_home, "sub"); os.makedirs(_sub); os.chdir(_sub)
-check("project_dir uses CLAUDE_PROJECT_DIR when it is a parent of the current folder", os.path.realpath(project_dir()) == os.path.realpath(_inside_home))
+_here = os.getcwd()
+_other = tempfile.mkdtemp(dir=HOME)
+os.environ["CLAUDE_PROJECT_DIR"] = _other
+check("project_dir ignores CLAUDE_PROJECT_DIR", os.path.realpath(project_dir()) == os.path.realpath(_here))
+_sub = tempfile.mkdtemp(dir=HOME); os.chdir(_sub)
+check("project_dir is the current folder, not a parent", os.path.realpath(project_dir()) == os.path.realpath(_sub))
 os.chdir(_here)
-_outside = tempfile.mkdtemp()  # not the current folder or a parent: must not be trusted
-os.environ["CLAUDE_PROJECT_DIR"] = _outside
-check("project_dir ignores CLAUDE_PROJECT_DIR outside the current folder", os.path.realpath(project_dir()) == os.path.realpath(os.getcwd()))
+os.environ.pop("CLAUDE_PROJECT_DIR")
 # iter_jsonl must refuse a transcript outside the config folder, and read one inside it.
 from common import iter_jsonl  # noqa: E402
 _outside_t = tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False); _outside_t.write('{"a": 1}\n'); _outside_t.close()

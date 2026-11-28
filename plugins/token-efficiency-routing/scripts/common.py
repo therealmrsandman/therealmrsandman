@@ -33,27 +33,8 @@ def safe_file_path(path, extension=None):
 
 
 def project_dir(data=None):
-    """Project folder: CLAUDE_PROJECT_DIR or the hook's cwd, if it is the current folder or one of its parents; else the current folder.
-
-    The result is always one of the folders above the current folder, never a path taken
-    from the input as is.
-    """
-    cwd = os.path.realpath(os.path.abspath(os.getcwd()))
-    trusted = [cwd]
-    parent = os.path.dirname(cwd)
-    while parent != trusted[-1]:
-        trusted.append(parent)
-        parent = os.path.dirname(parent)
-    for candidate in (os.environ.get("CLAUDE_PROJECT_DIR"), (data or {}).get("cwd")):
-        if candidate:
-            try:
-                real = os.path.realpath(os.path.abspath(os.fspath(candidate)))
-            except (TypeError, ValueError, OSError):
-                continue
-            for folder in trusted:
-                if real == folder:
-                    return folder
-    return cwd
+    """The project folder: the hook's current folder. CLAUDE_PROJECT_DIR and the input's cwd are not read."""
+    return os.path.realpath(os.path.abspath(os.getcwd()))
 
 
 @functools.lru_cache(maxsize=None)
