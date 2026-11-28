@@ -132,4 +132,14 @@ os.environ["CLAUDE_CONFIG_DIR"] = _env_dir
 check("CLAUDE_CONFIG_DIR is ignored", list(iter_jsonl(_env_t)) == [])
 os.environ.pop("CLAUDE_CONFIG_DIR")
 
+# session_start must not crash on a SKILL.md that is not valid UTF-8. Run a copy so the repo is untouched.
+import shutil  # noqa: E402
+_copy = tempfile.mkdtemp(dir=HOME)
+shutil.copytree(os.path.join(ROOT, "scripts"), os.path.join(_copy, "scripts"))
+os.makedirs(os.path.join(_copy, "skills", "token-efficiency-routing"))
+open(os.path.join(_copy, "skills", "token-efficiency-routing", "SKILL.md"), "wb").write(b"---\nname: x\n---\n\xff\xfe rules\n")
+_p = subprocess.run([sys.executable, "-B", os.path.join(_copy, "scripts", "session_start.py")],
+                    input="{}", capture_output=True, text=True, env=dict(os.environ), cwd=HOME)
+check("session_start survives a non-UTF-8 SKILL.md", _p.returncode == 0)
+
 sys.exit(1 if FAIL else 0)
