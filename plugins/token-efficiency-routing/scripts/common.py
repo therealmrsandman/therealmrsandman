@@ -33,15 +33,19 @@ def safe_file_path(path, extension=None):
 
 def project_dir(data=None):
     """Project folder: CLAUDE_PROJECT_DIR or the hook's cwd (both set by the harness), else the current folder."""
+    trusted_base = os.path.realpath(os.path.abspath(os.getcwd()))
     for candidate in (os.environ.get("CLAUDE_PROJECT_DIR"), (data or {}).get("cwd")):
         if candidate:
             try:
                 real = os.path.realpath(os.path.abspath(os.fspath(candidate)))
             except (TypeError, ValueError, OSError):
                 continue
-            if os.path.isdir(real):
-                return real
-    return os.getcwd()
+            try:
+                if os.path.isdir(real) and os.path.commonpath((trusted_base, real)) == trusted_base:
+                    return real
+            except (TypeError, ValueError, OSError):
+                continue
+    return trusted_base
 
 
 def read_input():
