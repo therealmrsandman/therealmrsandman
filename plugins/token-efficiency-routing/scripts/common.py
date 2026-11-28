@@ -46,14 +46,23 @@ def project_dir(data=None):
 
 
 def transcript_file(path):
-    """Return the real path of a .jsonl transcript inside Claude's config folder, else None."""
+    """Return the path of a .jsonl transcript inside Claude's config folder, else None.
+
+    The returned path is taken from the folder listing, so only files that really sit
+    in the config folder are ever opened.
+    """
     try:
         base = os.path.realpath(os.path.expanduser(os.environ.get("CLAUDE_CONFIG_DIR") or "~/.claude"))
-        real = os.path.realpath(os.path.abspath(os.fspath(path)))
-        if real.lower().endswith(".jsonl") and os.path.commonpath((base, real)) == base:
-            return real
+        wanted = os.path.realpath(os.path.abspath(os.fspath(path)))
     except (TypeError, ValueError, OSError):
-        pass
+        return None
+    if not wanted.lower().endswith(".jsonl"):
+        return None
+    for folder, _dirs, names in os.walk(base):
+        for name in names:
+            candidate = os.path.join(folder, name)
+            if candidate == wanted:
+                return candidate
     return None
 
 
