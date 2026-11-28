@@ -16,6 +16,6 @@
 - Pressure-test prompts not saved to disk can't be rerun exactly -> save every scenario file in the scratchpad at creation (2026-11-26)
 ## state
 - Routing skill at .claude/skills/respect-partner-model-rule (committed; branch kept, remote recreated by push). Tests: pre-fix B runs haiku, sonnet x3 (baseline opus); v2 text (2026-11-27, 1 rep each) A haiku, B sonnet + opus note, C haiku + sonnet offer. 2026-11-28 review fix added model-only rules to "covers" and past-error handling; v3 B on that text (2026-11-28, 3 reps, ~71k tokens each): sonnet x3, RULE partner, every note names opus. Pass; stable. v3 A haiku (note none), v3 C haiku (note mentions past errors, offers sonnet) — 1 rep each, all RULE partner; all scenarios pass on current text.
-- Disabled 11 unused synced plugins via "<name>@synced": false in .claude/settings.json (effective next session; verify skill list shrank).
+- Disabled 11 unused synced plugins via "<name>@synced": false in .claude/settings.json (verified 2026-11-28: their skills no longer load; Canva MCP tools still appear, from the connector not the plugin).
 - Diagnosis workspace: /root/.superpowers/diagnosing-superpowers/4bcb0feb-9293-5326-bb0a-da70bf496648/ (report.md, §7 likely; closest issues obra/superpowers #2096, #2034, #2710).
-- Todos live in TASKS.md (repo root, productivity task-management format); user chose this 2026-11-28. Diagnosis parked (Someday in TASKS.md). Next: work Active items in TASKS.md.
+- Todos live in TASKS.md (repo root, productivity task-management format); user chose this 2026-11-28. Diagnosis parked (Someday in TASKS.md). Next: TASKS.md Active is empty; wait for the user's next task.
