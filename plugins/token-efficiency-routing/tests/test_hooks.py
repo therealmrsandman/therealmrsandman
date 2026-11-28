@@ -2,7 +2,10 @@
 import json, os, subprocess, sys, tempfile, threading
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CONFIG = tempfile.mkdtemp()  # stands in for ~/.claude: transcripts must live here
+HOME = tempfile.mkdtemp()  # stands in for the user's home folder: projects and transcripts must live under it
+os.environ["HOME"] = HOME
+CONFIG = os.path.join(HOME, ".claude")  # stands in for ~/.claude
+os.makedirs(CONFIG)
 os.environ["CLAUDE_CONFIG_DIR"] = CONFIG
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 from common import MEMORY_REL, STATS_REL  # noqa: E402
@@ -17,7 +20,7 @@ def run(script, payload, proj, session=None):
     return p.returncode, p.stdout
 
 def project(memory=""):
-    d = tempfile.mkdtemp()
+    d = tempfile.mkdtemp(dir=HOME)
     os.makedirs(os.path.dirname(os.path.join(d, MEMORY_REL)))
     open(os.path.join(d, MEMORY_REL), "w").write(memory)
     return d
@@ -106,9 +109,12 @@ check("stats pruned to 20 most recent", len(ids) == 20 and ids[-1] == "s0" and "
 
 # project_dir must use CLAUDE_PROJECT_DIR even when it is outside the current folder.
 from common import project_dir  # noqa: E402
-_outside = tempfile.mkdtemp()
+_inside_home = tempfile.mkdtemp(dir=HOME)
+os.environ["CLAUDE_PROJECT_DIR"] = _inside_home
+check("project_dir uses CLAUDE_PROJECT_DIR inside home", os.path.realpath(project_dir()) == os.path.realpath(_inside_home))
+_outside = tempfile.mkdtemp()  # outside home: must not be trusted
 os.environ["CLAUDE_PROJECT_DIR"] = _outside
-check("project_dir uses CLAUDE_PROJECT_DIR outside cwd", os.path.realpath(project_dir()) == os.path.realpath(_outside))
+check("project_dir ignores CLAUDE_PROJECT_DIR outside home", os.path.realpath(project_dir()) == os.path.realpath(os.getcwd()))
 # iter_jsonl must refuse a transcript outside the config folder, and read one inside it.
 from common import iter_jsonl  # noqa: E402
 _outside_t = tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False); _outside_t.write('{"a": 1}\n'); _outside_t.close()

@@ -32,12 +32,13 @@ def safe_file_path(path, extension=None):
 
 
 def project_dir(data=None):
-    """Project folder: CLAUDE_PROJECT_DIR (set by the harness), else the hook's cwd, else the current folder."""
+    """Project folder: CLAUDE_PROJECT_DIR or the hook's cwd when it is a folder inside the home folder, else the current folder."""
+    home = os.path.realpath(os.path.expanduser("~"))
     for candidate in (os.environ.get("CLAUDE_PROJECT_DIR"), (data or {}).get("cwd")):
         if candidate:
             try:
                 real = os.path.realpath(os.path.abspath(os.fspath(candidate)))
-                if os.path.isdir(real):
+                if os.path.isdir(real) and os.path.commonpath((home, real)) == home:
                     return real
             except (TypeError, ValueError, OSError):
                 continue
