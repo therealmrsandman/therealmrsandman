@@ -52,4 +52,4 @@ jobs:
           npm install --no-save playwright@1.63.0
           npx playwright install --with-deps chromium
       - name: Dashboard editor tests
-        run: node tests/dashboard-editors.test.js
+        run: node tools/dashboard/dashboard-editors.test.js
