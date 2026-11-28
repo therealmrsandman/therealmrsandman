@@ -13,5 +13,6 @@ Goal: keep each plugin self-contained and move loose root files into `docs/` and
 - [x] Move files with `git mv`.
 - [x] Update CI (`tests.yml`), `wiki/entities/ci.md`, and the repo map rows.
 - [x] Run the dashboard test from its new path.
-- [x] Run the plugin tests from their existing paths.
+- [x] Run the routing plugin tests from their existing paths (`py_compile`, `tests/test_hooks.py`).
+- [ ] Run the token-meter tests. `claude plugin test .` runs in CI (`token-meter` job), but it was not run in this session. `tsc -p plugins/token-meter` is not in CI, and locally it fails before checking: `claude-code` type declarations are missing (errors TS2307, with TS7006 cascades). Fix by installing the `claude-code` types, then add the check to CI.
 - [ ] Tag each plugin on merge (`token-meter-vX.Y.Z`, `token-efficiency-routing-vX.Y.Z`), using each `plugin.json` version.
