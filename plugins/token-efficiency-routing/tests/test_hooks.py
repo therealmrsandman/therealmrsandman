@@ -106,18 +106,20 @@ run("recall.py", {"prompt": "x", "session_id": "s0"}, r)  # s0 was pruned; now i
 ids = list(json.load(open(os.path.join(r, STATS_REL)))["sessions"])
 check("stats pruned to 20 most recent", len(ids) == 20 and ids[-1] == "s0" and "s5" not in ids and "s6" in ids)
 
-# project_dir must use CLAUDE_PROJECT_DIR even when it is outside the current folder.
+# project_dir finds the nearest folder above the current one with .claude or .git; CLAUDE_PROJECT_DIR is not read.
 from common import project_dir  # noqa: E402
-_inside_home = tempfile.mkdtemp(dir=HOME)
-os.environ["CLAUDE_PROJECT_DIR"] = _inside_home
-_here = os.getcwd(); os.chdir(_inside_home)
-check("project_dir uses CLAUDE_PROJECT_DIR when it is the current folder", os.path.realpath(project_dir()) == os.path.realpath(_inside_home))
-_sub = os.path.join(_inside_home, "sub"); os.makedirs(_sub); os.chdir(_sub)
-check("project_dir uses CLAUDE_PROJECT_DIR when it is a parent of the current folder", os.path.realpath(project_dir()) == os.path.realpath(_inside_home))
+_root = tempfile.mkdtemp(dir=HOME)
+os.makedirs(os.path.join(_root, ".claude"))
+_deep = os.path.join(_root, "a", "b"); os.makedirs(_deep)
+_here = os.getcwd()
+os.environ["CLAUDE_PROJECT_DIR"] = tempfile.mkdtemp(dir=HOME)
+os.chdir(_deep)
+check("project_dir from a subfolder is the project root", os.path.realpath(project_dir()) == os.path.realpath(_root))
 os.chdir(_here)
-_outside = tempfile.mkdtemp()  # not the current folder or a parent: must not be trusted
-os.environ["CLAUDE_PROJECT_DIR"] = _outside
-check("project_dir ignores CLAUDE_PROJECT_DIR outside the current folder", os.path.realpath(project_dir()) == os.path.realpath(os.getcwd()))
+_bare = tempfile.mkdtemp(); os.chdir(_bare)  # outside the test home, which has a .claude folder
+check("project_dir with no marker is the current folder", os.path.realpath(project_dir()) == os.path.realpath(_bare))
+os.chdir(_here)
+os.environ.pop("CLAUDE_PROJECT_DIR")
 # iter_jsonl must refuse a transcript outside the config folder, and read one inside it.
 from common import iter_jsonl  # noqa: E402
 _outside_t = tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False); _outside_t.write('{"a": 1}\n'); _outside_t.close()
