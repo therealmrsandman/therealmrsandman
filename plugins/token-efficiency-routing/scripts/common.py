@@ -33,8 +33,20 @@ def safe_file_path(path, extension=None):
 
 
 def project_dir(data=None):
-    """The project folder: the hook's current folder. CLAUDE_PROJECT_DIR and the input's cwd are not read."""
-    return os.path.realpath(os.path.abspath(os.getcwd()))
+    """The project folder: the nearest folder at or above the current folder that has .claude or .git.
+
+    Only folders above the current folder are considered, so the result never comes from input or
+    the environment. If none is found, the current folder is used.
+    """
+    cwd = os.path.realpath(os.path.abspath(os.getcwd()))
+    folder = cwd
+    while True:
+        if os.path.isdir(os.path.join(folder, ".claude")) or os.path.exists(os.path.join(folder, ".git")):
+            return folder
+        parent = os.path.dirname(folder)
+        if parent == folder:
+            return cwd
+        folder = parent
 
 
 @functools.lru_cache(maxsize=None)

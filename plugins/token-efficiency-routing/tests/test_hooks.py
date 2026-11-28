@@ -106,14 +106,18 @@ run("recall.py", {"prompt": "x", "session_id": "s0"}, r)  # s0 was pruned; now i
 ids = list(json.load(open(os.path.join(r, STATS_REL)))["sessions"])
 check("stats pruned to 20 most recent", len(ids) == 20 and ids[-1] == "s0" and "s5" not in ids and "s6" in ids)
 
-# project_dir is the current folder; CLAUDE_PROJECT_DIR is not read.
+# project_dir finds the nearest folder above the current one with .claude or .git; CLAUDE_PROJECT_DIR is not read.
 from common import project_dir  # noqa: E402
+_root = tempfile.mkdtemp(dir=HOME)
+os.makedirs(os.path.join(_root, ".claude"))
+_deep = os.path.join(_root, "a", "b"); os.makedirs(_deep)
 _here = os.getcwd()
-_other = tempfile.mkdtemp(dir=HOME)
-os.environ["CLAUDE_PROJECT_DIR"] = _other
-check("project_dir ignores CLAUDE_PROJECT_DIR", os.path.realpath(project_dir()) == os.path.realpath(_here))
-_sub = tempfile.mkdtemp(dir=HOME); os.chdir(_sub)
-check("project_dir is the current folder, not a parent", os.path.realpath(project_dir()) == os.path.realpath(_sub))
+os.environ["CLAUDE_PROJECT_DIR"] = tempfile.mkdtemp(dir=HOME)
+os.chdir(_deep)
+check("project_dir from a subfolder is the project root", os.path.realpath(project_dir()) == os.path.realpath(_root))
+os.chdir(_here)
+_bare = tempfile.mkdtemp(); os.chdir(_bare)  # outside the test home, which has a .claude folder
+check("project_dir with no marker is the current folder", os.path.realpath(project_dir()) == os.path.realpath(_bare))
 os.chdir(_here)
 os.environ.pop("CLAUDE_PROJECT_DIR")
 # iter_jsonl must refuse a transcript outside the config folder, and read one inside it.
