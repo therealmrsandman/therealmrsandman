@@ -2,7 +2,7 @@
 import json
 import sys
 
-from common import MEMORY_REL, iter_jsonl, read_input
+from common import MEMORY_REL, iter_jsonl, project_dir, read_input
 
 MIN_TOOL_CALLS = 3
 # User entries that are not a new task: interrupt markers and local-command output.
@@ -14,7 +14,7 @@ if data.get("stop_hook_active"):
 
 tool_calls = 0
 try:
-    for e in iter_jsonl(data["transcript_path"]):
+    for e in iter_jsonl(project_dir(data), data["transcript_path"]):
         if e.get("isMeta") or e.get("isSidechain") or e.get("isCompactSummary"):
             continue
         content = (e.get("message") or {}).get("content")

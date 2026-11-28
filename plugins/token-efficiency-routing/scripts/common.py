@@ -43,9 +43,12 @@ def read_input():
         return {}
 
 
-def iter_jsonl(path):
+def iter_jsonl(root, path):
     """Yield each JSON object (dict) line of a .jsonl file; skip blank, bad or non-dict lines."""
-    safe_path = safe_file_path(path, ".jsonl")
+    joined = safe_join(root, path)
+    if joined is None:
+        return
+    safe_path = safe_file_path(joined, ".jsonl")
     if safe_path is None:
         return
     with open(safe_path, encoding="utf-8", errors="replace") as f:
