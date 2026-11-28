@@ -6,12 +6,11 @@ HOME = tempfile.mkdtemp()  # stands in for the user's home folder: projects and 
 os.environ["HOME"] = HOME
 CONFIG = os.path.join(HOME, ".claude")  # stands in for ~/.claude
 os.makedirs(CONFIG)
-os.environ["CLAUDE_CONFIG_DIR"] = CONFIG
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 from common import MEMORY_REL, STATS_REL  # noqa: E402
 
 def run(script, payload, proj, session=None):
-    env = dict(os.environ, CLAUDE_PLUGIN_ROOT=ROOT, CLAUDE_PROJECT_DIR=proj, CLAUDE_CONFIG_DIR=CONFIG)
+    env = dict(os.environ, CLAUDE_PLUGIN_ROOT=ROOT, CLAUDE_PROJECT_DIR=proj)
     env.pop("CLAUDE_CODE_SESSION_ID", None)  # tests must not see the session running them
     if session:
         env["CLAUDE_CODE_SESSION_ID"] = session
