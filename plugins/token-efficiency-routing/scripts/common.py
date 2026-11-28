@@ -32,17 +32,27 @@ def safe_file_path(path, extension=None):
 
 
 def project_dir(data=None):
-    """Project folder: CLAUDE_PROJECT_DIR or the hook's cwd when it is a folder inside the home folder, else the current folder."""
-    home = os.path.realpath(os.path.expanduser("~"))
+    """Project folder: CLAUDE_PROJECT_DIR or the hook's cwd, if it is the current folder or one of its parents; else the current folder.
+
+    The result is always one of the folders above the current folder, never a path taken
+    from the input as is.
+    """
+    cwd = os.path.realpath(os.path.abspath(os.getcwd()))
+    trusted = [cwd]
+    parent = os.path.dirname(cwd)
+    while parent != trusted[-1]:
+        trusted.append(parent)
+        parent = os.path.dirname(parent)
     for candidate in (os.environ.get("CLAUDE_PROJECT_DIR"), (data or {}).get("cwd")):
         if candidate:
             try:
                 real = os.path.realpath(os.path.abspath(os.fspath(candidate)))
-                if os.path.isdir(real) and os.path.commonpath((home, real)) == home:
-                    return real
             except (TypeError, ValueError, OSError):
                 continue
-    return os.getcwd()
+            for folder in trusted:
+                if real == folder:
+                    return folder
+    return cwd
 
 
 def transcript_file(path):

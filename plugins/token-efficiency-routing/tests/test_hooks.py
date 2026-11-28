@@ -16,7 +16,7 @@ def run(script, payload, proj, session=None):
     if session:
         env["CLAUDE_CODE_SESSION_ID"] = session
     p = subprocess.run([sys.executable, "-B", os.path.join(ROOT, "scripts", script)],
-                       input=json.dumps(payload), capture_output=True, text=True, env=env)
+                       input=json.dumps(payload), capture_output=True, text=True, env=env, cwd=proj)  # hooks run in the project folder
     return p.returncode, p.stdout
 
 def project(memory=""):
@@ -111,7 +111,11 @@ check("stats pruned to 20 most recent", len(ids) == 20 and ids[-1] == "s0" and "
 from common import project_dir  # noqa: E402
 _inside_home = tempfile.mkdtemp(dir=HOME)
 os.environ["CLAUDE_PROJECT_DIR"] = _inside_home
-check("project_dir uses CLAUDE_PROJECT_DIR inside home", os.path.realpath(project_dir()) == os.path.realpath(_inside_home))
+_here = os.getcwd(); os.chdir(_inside_home)
+check("project_dir uses CLAUDE_PROJECT_DIR when it is the current folder", os.path.realpath(project_dir()) == os.path.realpath(_inside_home))
+_sub = os.path.join(_inside_home, "sub"); os.makedirs(_sub); os.chdir(_sub)
+check("project_dir uses CLAUDE_PROJECT_DIR when it is a parent of the current folder", os.path.realpath(project_dir()) == os.path.realpath(_inside_home))
+os.chdir(_here)
 _outside = tempfile.mkdtemp()  # outside home: must not be trusted
 os.environ["CLAUDE_PROJECT_DIR"] = _outside
 check("project_dir ignores CLAUDE_PROJECT_DIR outside home", os.path.realpath(project_dir()) == os.path.realpath(os.getcwd()))
