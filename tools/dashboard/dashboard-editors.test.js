@@ -1,4 +1,4 @@
-// Regression test for dashboard.html inline editors (board + list views). Run: node tests/dashboard-editors.test.js
+// Regression test for dashboard.html inline editors (board + list views). Run: node tools/dashboard/dashboard-editors.test.js
 const path = require('path');
 const { chromium } = require('playwright');
 (async () => {
