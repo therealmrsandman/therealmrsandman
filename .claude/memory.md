@@ -15,7 +15,7 @@
 - Inline text-only subagent prompts for pressure tests ended without reports; file-based scenario (read file, write answer file) worked (2026-11-26)
 - Pressure-test prompts not saved to disk can't be rerun exactly -> save every scenario file in the scratchpad at creation (2026-11-26)
 ## state
-- Routing skill at .claude/skills/respect-partner-model-rule (committed; branch kept, remote recreated by push). Tests: pre-fix B runs haiku, sonnet x3 (baseline opus); v2 text (2026-11-27, 1 rep each) A haiku, B sonnet + opus note, C haiku + sonnet offer. 2026-11-28 review fix added model-only rules to "covers" and past-error handling; that text is untested.
+- Routing skill at .claude/skills/respect-partner-model-rule (committed; branch kept, remote recreated by push). Tests: pre-fix B runs haiku, sonnet x3 (baseline opus); v2 text (2026-11-27, 1 rep each) A haiku, B sonnet + opus note, C haiku + sonnet offer. 2026-11-28 review fix added model-only rules to "covers" and past-error handling; v3 B on that text (2026-11-28, 3 reps, ~71k tokens each): sonnet x3, RULE partner, every note names opus. Pass; stable.
 - Disabled 11 unused synced plugins via "<name>@synced": false in .claude/settings.json (effective next session; verify skill list shrank).
 - Diagnosis workspace: /root/.superpowers/diagnosing-superpowers/4bcb0feb-9293-5326-bb0a-da70bf496648/ (report.md, §7 likely; closest issues obra/superpowers #2096, #2034, #2710).
-- Next (in order): user decides on rerunning B against latest skill text; user gives diagnosis problem summary + comment-vs-new-issue choice; user says where todos live for productivity bootstrap.
+- Next (in order): user gives diagnosis problem summary + comment-vs-new-issue choice; user says where todos live for productivity bootstrap.
