@@ -31,8 +31,22 @@ def safe_file_path(path, extension=None):
         return None
 
 
+def safe_project_dir(path, trusted_root):
+    """Return normalized project dir if contained in trusted_root, else trusted_root."""
+    try:
+        base = os.path.realpath(os.path.abspath(os.fspath(trusted_root)))
+        candidate = os.path.realpath(os.path.abspath(os.fspath(path)))
+        if os.path.commonpath((base, candidate)) == base:
+            return candidate
+    except (TypeError, ValueError, OSError):
+        pass
+    return base
+
+
 def project_dir(data=None):
-    return os.environ.get("CLAUDE_PROJECT_DIR") or (data or {}).get("cwd") or os.getcwd()
+    trusted_root = os.environ.get("CLAUDE_WORKSPACE_ROOT") or os.getcwd()
+    preferred = os.environ.get("CLAUDE_PROJECT_DIR") or (data or {}).get("cwd") or os.getcwd()
+    return safe_project_dir(preferred, trusted_root)
 
 
 def read_input():
