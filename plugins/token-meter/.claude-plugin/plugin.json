@@ -1,0 +1,20 @@
+{
+  "name": "token-meter",
+  "version": "0.1.0",
+  "description": "A one-line meter above the prompt: context fill, tokens, cost and rate limits, with nudges to /compact or /clear.",
+  "author": {
+    "name": "therealmrsandman",
+    "url": "https://github.com/therealmrsandman"
+  },
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "autoCompactAt": {
+      "type": "number",
+      "title": "Auto-compact at context %",
+      "description": "Run a compaction automatically after a turn ends with context at or above this %. Off by default (0): you only get nudges. Set e.g. 80 to turn it on.",
+      "default": 0,
+      "min": 0,
+      "max": 95
+    }
+  }
+}

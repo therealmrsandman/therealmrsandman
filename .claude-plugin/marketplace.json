@@ -1,5 +1,13 @@
 {
   "name": "therealmrsandman",
   "owner": { "name": "therealmrsandman" },
-  "plugins": [{ "name": "token-meter", "source": "./token-meter" }]
+  "description": "Two token-saving Claude Code plugins: token-meter (a live context meter, budgets and auto-compact) and token-efficiency-routing (memory recall, model routing, /token-report).",
+  "plugins": [
+    { "name": "token-meter", "source": "./plugins/token-meter" },
+    {
+      "name": "token-efficiency-routing",
+      "source": "./plugins/token-efficiency-routing",
+      "description": "Keeps context to the minimum a task needs: auto memory recall, model-routed agents, and /token-report."
+    }
+  ]
 }
