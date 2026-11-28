@@ -68,12 +68,11 @@ def _transcript_listing(base):
 
 
 def transcript_file(path):
-    """Return the path of a .jsonl transcript in the config folder, else None.
+    """Return the path of a .jsonl transcript inside ~/.claude, else None.
 
-    The config folder is CLAUDE_CONFIG_DIR when set, otherwise ~/.claude. The returned path
-    is the one the folder listing gave for that file, never the input itself.
+    The returned path is the one the folder listing gave for that file, never the input itself.
     """
-    base = os.path.realpath(os.path.expanduser(os.environ.get("CLAUDE_CONFIG_DIR") or "~/.claude"))
+    base = os.path.realpath(os.path.expanduser("~/.claude"))
     try:
         wanted = os.path.realpath(os.path.abspath(os.fspath(path)))
     except (TypeError, ValueError, OSError):

@@ -4,10 +4,8 @@ import json, os, subprocess, sys, tempfile, threading
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HOME = tempfile.mkdtemp()  # stands in for the user's home folder: projects and transcripts must live under it
 os.environ["HOME"] = HOME
-DEFAULT_CONFIG = os.path.join(HOME, ".claude")  # the default ~/.claude
-os.makedirs(DEFAULT_CONFIG)
-CONFIG = tempfile.mkdtemp(dir=HOME)  # the config folder under test, set through CLAUDE_CONFIG_DIR
-os.environ["CLAUDE_CONFIG_DIR"] = CONFIG
+CONFIG = os.path.join(HOME, ".claude")  # stands in for ~/.claude
+os.makedirs(CONFIG)
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 from common import MEMORY_REL, STATS_REL  # noqa: E402
 
@@ -128,11 +126,10 @@ _inside_t = os.path.join(CONFIG, "inside.jsonl"); open(_inside_t, "w").write('{"
 from common import _transcript_listing  # noqa: E402
 _transcript_listing.cache_clear()  # the listing is cached per process; this process listed the folder before the file existed
 check("transcript inside config folder is read", list(iter_jsonl(_inside_t)) == [{"a": 1}])
-# with CLAUDE_CONFIG_DIR set, the default ~/.claude folder is no longer read
-_default_t = os.path.join(DEFAULT_CONFIG, "default.jsonl"); open(_default_t, "w").write('{"a": 1}\n')
-check("default ~/.claude ignored when CLAUDE_CONFIG_DIR is set", list(iter_jsonl(_default_t)) == [])
+# CLAUDE_CONFIG_DIR is not used: a transcript there is ignored
+_env_dir = tempfile.mkdtemp(dir=HOME); _env_t = os.path.join(_env_dir, "env.jsonl"); open(_env_t, "w").write('{"a": 1}\n')
+os.environ["CLAUDE_CONFIG_DIR"] = _env_dir
+check("CLAUDE_CONFIG_DIR is ignored", list(iter_jsonl(_env_t)) == [])
 os.environ.pop("CLAUDE_CONFIG_DIR")
-check("default ~/.claude read when CLAUDE_CONFIG_DIR is unset", list(iter_jsonl(_default_t)) == [{"a": 1}])
-os.environ["CLAUDE_CONFIG_DIR"] = CONFIG
 
 sys.exit(1 if FAIL else 0)
