@@ -37,11 +37,16 @@ def project_dir(data=None):
     for candidate in (os.environ.get("CLAUDE_PROJECT_DIR"), (data or {}).get("cwd")):
         if candidate:
             try:
-                real = os.path.realpath(os.path.abspath(os.fspath(candidate)))
+                raw = os.fspath(candidate)
+                if os.path.isabs(raw):
+                    continue
+                real = safe_join(trusted_base, raw)
+                if real is None:
+                    continue
             except (TypeError, ValueError, OSError):
                 continue
             try:
-                if os.path.isdir(real) and os.path.commonpath((trusted_base, real)) == trusted_base:
+                if os.path.isdir(real):
                     return real
             except (TypeError, ValueError, OSError):
                 continue
