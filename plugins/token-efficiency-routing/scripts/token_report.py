@@ -3,7 +3,7 @@ import glob
 import os
 import sys
 
-from common import MEMORY_REL, iter_jsonl, load_stats, memory_sections, project_dir
+from common import MEMORY_REL, iter_jsonl, load_stats, memory_sections, project_dir, safe_join, transcript_file
 
 NO_DATA = "No session data yet. Send a prompt first, then run /token-report again."
 # Report field -> key in a message's usage block.
@@ -23,11 +23,14 @@ sid = os.environ.get("CLAUDE_CODE_SESSION_ID") or stats.get("last")
 s = sessions.get(sid, {}) if isinstance(sessions, dict) else {}
 
 main = s.get("transcript") if isinstance(s, dict) else None
-if not isinstance(main, str) or not os.path.isfile(main):
+main = transcript_file(main)
+if main is None or not os.path.isfile(main):
     print(NO_DATA)
     sys.exit(0)
 # Subagent transcripts live in <transcript dir>/<session id>/subagents/*.jsonl.
-files = [main] + sorted(glob.glob(os.path.join(main[:-6], "subagents", "*.jsonl")))
+subagents_dir = safe_join(main[:-6], "subagents")
+agent_files = glob.glob(os.path.join(subagents_dir, "*.jsonl")) if subagents_dir is not None else []
+files = [main] + sorted(filter(None, (transcript_file(path) for path in agent_files)))
 
 usage, seen = dict.fromkeys(FIELDS, 0), set()
 turns = 0
