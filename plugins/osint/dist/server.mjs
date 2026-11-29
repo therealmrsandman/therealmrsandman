@@ -21561,7 +21561,7 @@ var StdioServerTransport = class {
 };
 
 // server/evidence.mjs
-import { mkdir, writeFile, appendFile, readFile } from "node:fs/promises";
+import { mkdir, writeFile, appendFile, readFile, rm } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 var CASE_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
@@ -21596,33 +21596,51 @@ async function claimId(dir, start) {
 async function listEvidence({ root: root2, caseName }) {
   return (await readLines(join(caseDir(root2, caseName), "evidence.jsonl"))).map((l) => JSON.parse(l)).sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1)));
 }
-async function saveEvidence({ root: root2, caseName, source, kind, summary, content, ext = "txt" }) {
+async function saveEvidence({ root: root2, caseName, ...item }) {
+  return (await saveEvidenceBatch({ root: root2, caseName, items: [item] }))[0];
+}
+async function saveEvidenceBatch({ root: root2, caseName, items }) {
   const dir = caseDir(root2, caseName);
-  if (!source || !summary) throw new Error("source and summary are required");
-  if (!EXT_RE.test(ext)) throw new Error(`invalid ext: ${ext}`);
-  const buf = Buffer.isBuffer(content) ? content : Buffer.from(String(content ?? ""), "utf8");
+  const prepared = items.map(({ source, kind, summary, content, ext = "txt" }) => {
+    if (!source || !summary) throw new Error("source and summary are required");
+    if (!EXT_RE.test(ext)) throw new Error(`invalid ext: ${ext}`);
+    const buf = Buffer.isBuffer(content) ? content : Buffer.from(String(content ?? ""), "utf8");
+    return { source, kind, summary, ext, buf };
+  });
   const prev = locks.get(dir) ?? Promise.resolve();
   const run = prev.catch(() => {
   }).then(async () => {
     await mkdir(join(dir, "artifacts"), { recursive: true });
     await mkdir(join(dir, "ids"), { recursive: true });
     const log = join(dir, "evidence.jsonl");
-    const id = await claimId(dir, (await readLines(log)).length + 1);
-    const path = `artifacts/${id}.${ext}`;
-    await writeFile(join(dir, path), buf);
-    const ev = {
-      id,
-      case: caseName,
-      source,
-      kind,
-      summary,
-      sha256: createHash("sha256").update(buf).digest("hex"),
-      path,
-      bytes: buf.length,
-      fetched_at: (/* @__PURE__ */ new Date()).toISOString()
-    };
-    await appendFile(log, JSON.stringify(ev) + "\n");
-    return ev;
+    let next = (await readLines(log)).length + 1;
+    const written = [];
+    const evs = [];
+    try {
+      for (const it of prepared) {
+        const id = await claimId(dir, next);
+        next = Number(id.slice(1)) + 1;
+        const path = `artifacts/${id}.${it.ext}`;
+        await writeFile(join(dir, path), it.buf);
+        written.push(join(dir, path));
+        evs.push({
+          id,
+          case: caseName,
+          source: it.source,
+          kind: it.kind,
+          summary: it.summary,
+          sha256: createHash("sha256").update(it.buf).digest("hex"),
+          path,
+          bytes: it.buf.length,
+          fetched_at: (/* @__PURE__ */ new Date()).toISOString()
+        });
+      }
+    } catch (e) {
+      await Promise.all(written.map((f) => rm(f, { force: true })));
+      throw e;
+    }
+    await appendFile(log, evs.map((ev) => JSON.stringify(ev) + "\n").join(""));
+    return evs;
   });
   locks.set(dir, run);
   return run;
@@ -21906,7 +21924,7 @@ async function buildReport({ root: root2, caseName, title, findings = [], covere
 
 // server/capture.mjs
 import { createRequire } from "node:module";
-import { execFileSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import { join as join3, delimiter } from "node:path";
 import http from "node:http";
 import https from "node:https";
@@ -21969,7 +21987,15 @@ async function resolveTarget(url, { lookup = dns2.promises.lookup } = {}) {
 async function checkTarget(url, opts) {
   return (await resolveTarget(url, opts)).url;
 }
+function decodePath(p) {
+  try {
+    return decodeURIComponent(p);
+  } catch {
+    return p;
+  }
+}
 function ruleRegex(path) {
+  path = decodePath(path);
   const anchored = path.endsWith("$");
   const body = (anchored ? path.slice(0, -1) : path).split("*").map((s) => s.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*");
   return new RegExp("^" + body + (anchored ? "$" : ""));
@@ -22000,7 +22026,8 @@ function parseRobots(text, agent = AGENT) {
   if (!chosen.length) chosen = groups.filter((g) => g.agents.includes("*"));
   const rules = chosen.flatMap((g) => g.rules);
   return {
-    allows(path) {
+    allows(rawPath) {
+      const path = decodePath(rawPath);
       let best = null;
       for (const r of rules) {
         if (!r.re.test(path)) continue;
@@ -22035,9 +22062,11 @@ async function fetchRobots(origin, { fetchImpl, lookup, ...net }) {
   }
   throw new Error("robots.txt unavailable (too many redirects)");
 }
-async function robotsAllows(url, { fetchImpl, ...net } = {}) {
+var ROBOTS_TTL_MS = 24 * 60 * 60 * 1e3;
+async function robotsAllows(url, { fetchImpl, ttlMs = ROBOTS_TTL_MS, ...net } = {}) {
   const u = new URL(url);
-  let entry = robotsCache.get(u.origin);
+  const cached2 = robotsCache.get(u.origin);
+  let entry = cached2 && Date.now() - cached2.at < ttlMs ? cached2.entry : null;
   if (!entry) {
     entry = fetchRobots(u.origin, { fetchImpl, ...net }).then(
       (text) => parseRobots(text),
@@ -22047,7 +22076,7 @@ async function robotsAllows(url, { fetchImpl, ...net } = {}) {
         return { allows: () => false };
       }
     );
-    robotsCache.set(u.origin, entry);
+    robotsCache.set(u.origin, { at: Date.now(), entry });
   }
   return (await entry).allows(u.pathname + u.search);
 }
@@ -22062,17 +22091,13 @@ var PRESETS = {
 };
 var globalRoot;
 function npmGlobalRoot() {
-  if (globalRoot === void 0) {
-    try {
-      globalRoot = execFileSync("npm", ["root", "-g"], { encoding: "utf8", timeout: 1e4, stdio: ["ignore", "pipe", "ignore"] }).trim() || null;
-    } catch {
-      globalRoot = null;
-    }
-  }
+  globalRoot ??= new Promise(
+    (resolve) => execFile("npm", ["root", "-g"], { encoding: "utf8", timeout: 1e4 }, (err, out) => resolve(err ? null : out.trim() || null))
+  );
   return globalRoot;
 }
-function playwrightBases() {
-  return [process.cwd(), ...(process.env.NODE_PATH ?? "").split(delimiter).filter(Boolean), npmGlobalRoot()].filter(Boolean);
+async function playwrightBases() {
+  return [process.cwd(), ...(process.env.NODE_PATH ?? "").split(delimiter).filter(Boolean), await npmGlobalRoot()].filter(Boolean);
 }
 async function loadPlaywright({ bases } = {}) {
   if (!bases) {
@@ -22081,7 +22106,7 @@ async function loadPlaywright({ bases } = {}) {
     } catch {
     }
   }
-  for (const base of bases ?? playwrightBases()) {
+  for (const base of bases ?? await playwrightBases()) {
     try {
       return createRequire(join3(base, "noop.js"))("playwright");
     } catch {
@@ -22136,10 +22161,11 @@ async function capturePage({ url, preset = "page", playwright, lookup, fetchImpl
   if (!await robotsAllows(u.href, { fetchImpl, ...net })) throw new Error(`robots.txt disallows ${u.href}`);
   const pw = playwright === void 0 ? await loadPlaywright() : playwright;
   if (!pw?.chromium) throw new Error(NEEDS_PLAYWRIGHT);
-  const browser = await pw.chromium.launch();
+  let browser = null;
   let timer;
   try {
     const work = (async () => {
+      browser = await pw.chromium.launch();
       const context = await browser.newContext({ userAgent: USER_AGENT, viewport: p.viewport, serviceWorkers: "block" });
       if (context.routeWebSocket) await context.routeWebSocket(/.*/, (ws) => ws.close());
       const page = await context.newPage();
@@ -22177,6 +22203,9 @@ async function capturePage({ url, preset = "page", playwright, lookup, fetchImpl
         throw blockedNav ?? e;
       }
       if (blockedNav) throw blockedNav;
+      const landed = page.url();
+      if (landed && landed !== u.href && /^https?:/i.test(landed) && !await robotsAllows(landed, { fetchImpl, ...net }))
+        throw new Error(`robots.txt disallows ${landed}`);
       if (p.settleMs) await page.waitForTimeout(p.settleMs);
       const [title, rawHtml, rawText, screenshot] = [
         await page.title(),
@@ -22192,11 +22221,12 @@ async function capturePage({ url, preset = "page", playwright, lookup, fetchImpl
       timer = setTimeout(() => rej(new Error(`timeout capturing ${u.hostname}`)), timeoutMs);
     });
     work.catch(() => {
-    });
+    }).finally(() => browser?.close().catch(() => {
+    }));
     return await Promise.race([work, timeout]);
   } finally {
     clearTimeout(timer);
-    await browser.close().catch(() => {
+    await browser?.close().catch(() => {
     });
   }
 }
@@ -22420,10 +22450,12 @@ function captureTool(name, preset, description) {
     wrap(async ({ case: caseName, url }) => {
       assertCaseName(caseName);
       const r = await capturePage({ url, preset });
-      const save = (kind, content, ext, what) => saveEvidence({ root: root(), caseName, source: r.final_url, kind, summary: `${preset} ${what}: ${r.title || r.final_url}`, content, ext });
-      const text = await save(`${preset}-text`, r.text, "txt", "text");
-      const html = await save(`${preset}-html`, r.html, "html", "html");
-      const shot = await save("screenshot", r.screenshot, "png", "screenshot");
+      const item = (kind, content, ext, what) => ({ source: r.final_url, kind, summary: `${preset} ${what}: ${r.title || r.final_url}`, content, ext });
+      const [text, html, shot] = await saveEvidenceBatch({
+        root: root(),
+        caseName,
+        items: [item(`${preset}-text`, r.text, "txt", "text"), item(`${preset}-html`, r.html, "html", "html"), item("screenshot", r.screenshot, "png", "screenshot")]
+      });
       return {
         url: r.url,
         final_url: r.final_url,

@@ -97,3 +97,18 @@ test("robots.txt redirect: public hop followed, private hop refused", async () =
   assert.equal(await robotsAllows("https://redir-b.test/y", { minGapMs: 0, lookup, fetchImpl: hop("http://inner.test") }), false);
   assert.equal(await robotsAllows("https://redir-b.test/y", { minGapMs: 0, lookup, fetchImpl: async () => new Response("User-agent: *\nAllow: /") }), true);
 });
+
+test("robots matching compares percent-decoded paths", () => {
+  const r = parseRobots("User-agent: *\nDisallow: /é\nDisallow: /a%20b");
+  assert.equal(r.allows("/%C3%A9"), false);
+  assert.equal(r.allows("/a%20b/c"), false);
+  assert.equal(r.allows("/a b/c"), false);
+});
+
+test("robots cache expires", async () => {
+  let n = 0;
+  const fetchImpl = async () => (n++, new Response("User-agent: *\nAllow: /"));
+  await robotsAllows("https://ttl.test/a", { minGapMs: 0, fetchImpl, ttlMs: 0 });
+  await robotsAllows("https://ttl.test/a", { minGapMs: 0, fetchImpl, ttlMs: 0 });
+  assert.equal(n, 2);
+});

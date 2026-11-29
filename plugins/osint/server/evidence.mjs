@@ -1,5 +1,5 @@
 // Case evidence store: <root>/osint-cases/<case>/evidence.jsonl + artifacts/<id>.<ext>
-import { mkdir, writeFile, appendFile, readFile } from "node:fs/promises";
+import { mkdir, writeFile, appendFile, readFile, rm } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 
@@ -44,33 +44,54 @@ export async function listEvidence({ root, caseName }) {
     .sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1)));
 }
 
-export async function saveEvidence({ root, caseName, source, kind, summary, content, ext = "txt" }) {
+export async function saveEvidence({ root, caseName, ...item }) {
+  return (await saveEvidenceBatch({ root, caseName, items: [item] }))[0];
+}
+
+// Save several items as one unit: validate all first, write all artifacts, then append all log lines
+// in one write. On a failure before the append, written artifacts are removed and nothing is logged.
+export async function saveEvidenceBatch({ root, caseName, items }) {
   const dir = caseDir(root, caseName);
-  if (!source || !summary) throw new Error("source and summary are required");
-  if (!EXT_RE.test(ext)) throw new Error(`invalid ext: ${ext}`);
-  const buf = Buffer.isBuffer(content) ? content : Buffer.from(String(content ?? ""), "utf8");
+  const prepared = items.map(({ source, kind, summary, content, ext = "txt" }) => {
+    if (!source || !summary) throw new Error("source and summary are required");
+    if (!EXT_RE.test(ext)) throw new Error(`invalid ext: ${ext}`);
+    const buf = Buffer.isBuffer(content) ? content : Buffer.from(String(content ?? ""), "utf8");
+    return { source, kind, summary, ext, buf };
+  });
 
   const prev = locks.get(dir) ?? Promise.resolve();
   const run = prev.catch(() => {}).then(async () => {
     await mkdir(join(dir, "artifacts"), { recursive: true });
     await mkdir(join(dir, "ids"), { recursive: true });
     const log = join(dir, "evidence.jsonl");
-    const id = await claimId(dir, (await readLines(log)).length + 1);
-    const path = `artifacts/${id}.${ext}`;
-    await writeFile(join(dir, path), buf);
-    const ev = {
-      id,
-      case: caseName,
-      source,
-      kind,
-      summary,
-      sha256: createHash("sha256").update(buf).digest("hex"),
-      path,
-      bytes: buf.length,
-      fetched_at: new Date().toISOString(),
-    };
-    await appendFile(log, JSON.stringify(ev) + "\n");
-    return ev;
+    let next = (await readLines(log)).length + 1;
+    const written = [];
+    const evs = [];
+    try {
+      for (const it of prepared) {
+        const id = await claimId(dir, next);
+        next = Number(id.slice(1)) + 1;
+        const path = `artifacts/${id}.${it.ext}`;
+        await writeFile(join(dir, path), it.buf);
+        written.push(join(dir, path));
+        evs.push({
+          id,
+          case: caseName,
+          source: it.source,
+          kind: it.kind,
+          summary: it.summary,
+          sha256: createHash("sha256").update(it.buf).digest("hex"),
+          path,
+          bytes: it.buf.length,
+          fetched_at: new Date().toISOString(),
+        });
+      }
+    } catch (e) {
+      await Promise.all(written.map((f) => rm(f, { force: true })));
+      throw e;
+    }
+    await appendFile(log, evs.map((ev) => JSON.stringify(ev) + "\n").join(""));
+    return evs;
   });
   locks.set(dir, run);
   return run;

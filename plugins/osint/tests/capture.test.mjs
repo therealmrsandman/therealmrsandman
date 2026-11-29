@@ -184,7 +184,7 @@ test("loadPlaywright finds a package in a global node_modules folder", async () 
   await writeFile(join(root, "playwright", "index.js"), 'module.exports = { chromium: "fake-from-global" };');
   const pw = await loadPlaywright({ bases: [root] });
   assert.equal(pw?.chromium, "fake-from-global");
-  const bases = playwrightBases();
+  const bases = await playwrightBases();
   const { execFileSync } = await import("node:child_process");
   const globalRoot = execFileSync("npm", ["root", "-g"], { encoding: "utf8" }).trim();
   assert.ok(bases.includes(globalRoot), `npm root -g (${globalRoot}) missing from ${bases}`);
@@ -229,4 +229,27 @@ test("a dead or private iframe does not fail the capture", async () => {
   const r = await capturePage({ url: freshUrl(), playwright: pw, fetchPinned: fakePinned(), lookup: pub, fetchImpl: robotsOk, minGapMs: 0 });
   assert.equal(sub.aborted, true);
   assert.equal(r.title, "Example");
+});
+
+test("browser launch counts toward the timeout", async () => {
+  const pw = { chromium: { launch: () => new Promise(() => {}) } };
+  await assert.rejects(
+    capturePage({ url: freshUrl(), playwright: pw, fetchPinned: fakePinned(), lookup: pub, fetchImpl: robotsOk, minGapMs: 0, timeoutMs: 50 }),
+    /timeout capturing/
+  );
+});
+
+test("robots.txt of the final URL after a redirect is respected", async () => {
+  const { pw } = fakePlaywright({
+    goto: async (page) => {
+      page._url = "https://landing-disallowed.test/private";
+      return { status: () => 200 };
+    },
+  });
+  const fetchImpl = async (u) =>
+    u.startsWith("https://landing-disallowed.test") ? new Response("User-agent: *\nDisallow: /") : new Response("", { status: 404 });
+  await assert.rejects(
+    capturePage({ url: freshUrl(), playwright: pw, fetchPinned: fakePinned(), lookup: pub, fetchImpl, minGapMs: 0 }),
+    /robots\.txt disallows https:\/\/landing-disallowed\.test\/private/
+  );
 });

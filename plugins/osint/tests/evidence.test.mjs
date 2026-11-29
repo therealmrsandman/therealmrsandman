@@ -75,3 +75,16 @@ test("saves from two processes get distinct ids and artifacts", async () => {
     assert.equal(createHash("sha256").update(buf).digest("hex"), e.sha256, e.id);
   }
 });
+
+test("saveEvidenceBatch is all-or-nothing", async () => {
+  const { saveEvidenceBatch } = await import("../server/evidence.mjs");
+  const root = await tmp();
+  await assert.rejects(
+    saveEvidenceBatch({ root, caseName: "c1", items: [{ ...base, content: "a" }, { ...base, content: "b", ext: "../x" }] }),
+    /invalid ext/
+  );
+  assert.deepEqual(await listEvidence({ root, caseName: "c1" }), []);
+  const evs = await saveEvidenceBatch({ root, caseName: "c1", items: [{ ...base, content: "a" }, { ...base, content: "b", ext: "html" }] });
+  assert.deepEqual(evs.map((e) => e.id), ["e0001", "e0002"]);
+  assert.equal((await listEvidence({ root, caseName: "c1" })).length, 2);
+});

@@ -60,7 +60,17 @@ export async function checkTarget(url, opts) {
   return (await resolveTarget(url, opts)).url;
 }
 
+// RFC 9309 §2.2.2: compare paths percent-decoded, so "/é" and "/%C3%A9" match each other.
+function decodePath(p) {
+  try {
+    return decodeURIComponent(p);
+  } catch {
+    return p;
+  }
+}
+
 function ruleRegex(path) {
+  path = decodePath(path);
   const anchored = path.endsWith("$");
   const body = (anchored ? path.slice(0, -1) : path)
     .split("*")
@@ -95,7 +105,8 @@ export function parseRobots(text, agent = AGENT) {
   if (!chosen.length) chosen = groups.filter((g) => g.agents.includes("*"));
   const rules = chosen.flatMap((g) => g.rules);
   return {
-    allows(path) {
+    allows(rawPath) {
+      const path = decodePath(rawPath);
       let best = null;
       for (const r of rules) {
         if (!r.re.test(path)) continue;
@@ -134,9 +145,12 @@ async function fetchRobots(origin, { fetchImpl, lookup, ...net }) {
   throw new Error("robots.txt unavailable (too many redirects)");
 }
 
-export async function robotsAllows(url, { fetchImpl, ...net } = {}) {
+const ROBOTS_TTL_MS = 24 * 60 * 60 * 1000; // RFC 9309 §2.4: cache for at most 24 hours
+
+export async function robotsAllows(url, { fetchImpl, ttlMs = ROBOTS_TTL_MS, ...net } = {}) {
   const u = new URL(url);
-  let entry = robotsCache.get(u.origin);
+  const cached = robotsCache.get(u.origin);
+  let entry = cached && Date.now() - cached.at < ttlMs ? cached.entry : null;
   if (!entry) {
     entry = fetchRobots(u.origin, { fetchImpl, ...net }).then(
       (text) => parseRobots(text),
@@ -147,7 +161,7 @@ export async function robotsAllows(url, { fetchImpl, ...net } = {}) {
         return { allows: () => false };
       }
     );
-    robotsCache.set(u.origin, entry);
+    robotsCache.set(u.origin, { at: Date.now(), entry });
   }
   return (await entry).allows(u.pathname + u.search);
 }

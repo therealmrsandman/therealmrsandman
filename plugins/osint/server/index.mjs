@@ -3,7 +3,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { saveEvidence, listEvidence, assertCaseName } from "./evidence.mjs";
+import { saveEvidence, saveEvidenceBatch, listEvidence, assertCaseName } from "./evidence.mjs";
 import { dnsLookup, rdapLookup, certSearch, waybackSnapshots } from "./domain.mjs";
 import { buildReport } from "./report.mjs";
 import { capturePage } from "./capture.mjs";
@@ -161,11 +161,12 @@ function captureTool(name, preset, description) {
     wrap(async ({ case: caseName, url }) => {
       assertCaseName(caseName);
       const r = await capturePage({ url, preset });
-      const save = (kind, content, ext, what) =>
-        saveEvidence({ root: root(), caseName, source: r.final_url, kind, summary: `${preset} ${what}: ${r.title || r.final_url}`, content, ext });
-      const text = await save(`${preset}-text`, r.text, "txt", "text");
-      const html = await save(`${preset}-html`, r.html, "html", "html");
-      const shot = await save("screenshot", r.screenshot, "png", "screenshot");
+      const item = (kind, content, ext, what) => ({ source: r.final_url, kind, summary: `${preset} ${what}: ${r.title || r.final_url}`, content, ext });
+      const [text, html, shot] = await saveEvidenceBatch({
+        root: root(),
+        caseName,
+        items: [item(`${preset}-text`, r.text, "txt", "text"), item(`${preset}-html`, r.html, "html", "html"), item("screenshot", r.screenshot, "png", "screenshot")],
+      });
       return {
         url: r.url,
         final_url: r.final_url,

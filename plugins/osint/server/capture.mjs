@@ -1,6 +1,6 @@
 // Page and map capture with Playwright (optional). Fresh context per capture: no stored logins.
 import { createRequire } from "node:module";
-import { execFileSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import { join, delimiter } from "node:path";
 import http from "node:http";
 import https from "node:https";
@@ -18,20 +18,16 @@ const PRESETS = {
 
 let globalRoot;
 function npmGlobalRoot() {
-  if (globalRoot === undefined) {
-    try {
-      globalRoot = execFileSync("npm", ["root", "-g"], { encoding: "utf8", timeout: 10000, stdio: ["ignore", "pipe", "ignore"] }).trim() || null;
-    } catch {
-      globalRoot = null;
-    }
-  }
+  globalRoot ??= new Promise((resolve) =>
+    execFile("npm", ["root", "-g"], { encoding: "utf8", timeout: 10000 }, (err, out) => resolve(err ? null : out.trim() || null))
+  );
   return globalRoot;
 }
 
 // Where to look for an installed playwright: the project, NODE_PATH, and npm's global folder
 // (the plugin itself ships no node_modules, so a plain import usually fails).
-export function playwrightBases() {
-  return [process.cwd(), ...(process.env.NODE_PATH ?? "").split(delimiter).filter(Boolean), npmGlobalRoot()].filter(Boolean);
+export async function playwrightBases() {
+  return [process.cwd(), ...(process.env.NODE_PATH ?? "").split(delimiter).filter(Boolean), await npmGlobalRoot()].filter(Boolean);
 }
 
 export async function loadPlaywright({ bases } = {}) {
@@ -40,7 +36,7 @@ export async function loadPlaywright({ bases } = {}) {
       return await import("playwright");
     } catch {}
   }
-  for (const base of bases ?? playwrightBases()) {
+  for (const base of bases ?? (await playwrightBases())) {
     try {
       return createRequire(join(base, "noop.js"))("playwright");
     } catch {}
@@ -102,10 +98,11 @@ export async function capturePage({ url, preset = "page", playwright, lookup, fe
   const pw = playwright === undefined ? await loadPlaywright() : playwright;
   if (!pw?.chromium) throw new Error(NEEDS_PLAYWRIGHT);
 
-  const browser = await pw.chromium.launch();
+  let browser = null;
   let timer;
   try {
     const work = (async () => {
+      browser = await pw.chromium.launch();
       const context = await browser.newContext({ userAgent: USER_AGENT, viewport: p.viewport, serviceWorkers: "block" });
       // WebSockets bypass page.route; a capture never needs them, so refuse them all.
       if (context.routeWebSocket) await context.routeWebSocket(/.*/, (ws) => ws.close());
@@ -145,6 +142,10 @@ export async function capturePage({ url, preset = "page", playwright, lookup, fe
         throw blockedNav ?? e;
       }
       if (blockedNav) throw blockedNav;
+      // A redirect can land on another origin or path: honour that page's robots.txt too.
+      const landed = page.url();
+      if (landed && landed !== u.href && /^https?:/i.test(landed) && !(await robotsAllows(landed, { fetchImpl, ...net })))
+        throw new Error(`robots.txt disallows ${landed}`);
       if (p.settleMs) await page.waitForTimeout(p.settleMs);
       const [title, rawHtml, rawText, screenshot] = [
         await page.title(),
@@ -159,10 +160,11 @@ export async function capturePage({ url, preset = "page", playwright, lookup, fe
     const timeout = new Promise((_r, rej) => {
       timer = setTimeout(() => rej(new Error(`timeout capturing ${u.hostname}`)), timeoutMs);
     });
-    work.catch(() => {}); // after a timeout the abandoned work may still reject
+    // After a timeout the abandoned work may still finish launching: close that browser too.
+    work.catch(() => {}).finally(() => browser?.close().catch(() => {}));
     return await Promise.race([work, timeout]);
   } finally {
     clearTimeout(timer);
-    await browser.close().catch(() => {});
+    await browser?.close().catch(() => {});
   }
 }
