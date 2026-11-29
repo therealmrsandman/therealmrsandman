@@ -23,7 +23,8 @@ every place that describes the plugin agrees. Work through the list that applies
 ## Changing an existing plugin
 
 - Bump `version` in its `plugin.json` (patch for fixes, minor for features,
-  major for breaking changes to commands, hooks or config).
+  major for breaking changes to commands, hooks or config). After it merges,
+  the `tag-plugins` workflow tags the release as `<name>--v<version>`.
 - If the one-line purpose changed, update it in `plugin.json`,
   `marketplace.json` and the root `README.md` table so all three match.
 - If a command, skill, hook or config option was added or removed, update the
@@ -47,8 +48,6 @@ claude plugin validate plugins/<name>
   written by Claude Code 2.1.332. When you bump the CLI pin in `tests.yml`,
   refresh it from the plugin-authoring skill's `types/claude-code.d.ts`.
 - token-efficiency-routing: `cd plugins/token-efficiency-routing && python3 -m py_compile scripts/*.py tests/*.py && python3 -B tests/test_hooks.py`
-- osint: `cd plugins/osint && npm ci && npm test && npm run build && git diff --exit-code dist/`
-  (the committed `dist/` bundle must be rebuilt whenever `server/` changes)
 
 `tools/check_plugins.py` (the `plugin-metadata` CI job) fails the build when
 any item above is missing or a `plugin.json` description differs from

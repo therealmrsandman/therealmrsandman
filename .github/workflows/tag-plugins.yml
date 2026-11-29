@@ -1,0 +1,46 @@
+name: tag-plugins
+
+# Creates a <name>--v<version> tag (the `claude plugin tag` format) for each
+# plugin whose plugin.json version has no tag yet.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "plugins/*/.claude-plugin/plugin.json"
+      - ".github/workflows/tag-plugins.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tag-plugins
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-tags: true
+          fetch-depth: 0
+      - name: Tag new plugin versions
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for manifest in plugins/*/.claude-plugin/plugin.json; do
+            name=$(jq -r .name "$manifest")
+            version=$(jq -r .version "$manifest")
+            if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$ ]]; then
+              echo "::error file=$manifest::version '$version' is not semver"; exit 1
+            fi
+            tag="${name}--v${version}"
+            if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+              echo "$tag already exists"
+              continue
+            fi
+            git tag -a "$tag" -m "$name $version"
+            git push origin "refs/tags/$tag"
+            echo "Created $tag"
+          done
