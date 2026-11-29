@@ -6,7 +6,7 @@ GitHub Actions in `.github/workflows/`.
 | Job | Steps |
 |---|---|
 | `token-efficiency-routing` | Python 3.12 · `py_compile` on `scripts/` and `tests/` · `python3 -B tests/test_hooks.py` |
-| `token-meter` | Node 22 · installs a pinned `@anthropic-ai/claude-code` · `claude plugin validate` on both plugins · `claude plugin test .` in `plugins/token-meter` |
+| `token-meter` | Node 22 · installs a pinned `@anthropic-ai/claude-code` · `claude plugin validate` on every plugin · `claude plugin test .` in `plugins/token-meter` · `tsc` type check against `tools/types/claude-code.d.ts` |
 | `dashboard` | Node 22 · installs pinned `playwright` + Chromium · `node tools/dashboard/dashboard-editors.test.js` (board/list inline editors in `tools/dashboard/dashboard.html`) |
 
 Bump the pinned CLI version on purpose and check that all three jobs stay green.
