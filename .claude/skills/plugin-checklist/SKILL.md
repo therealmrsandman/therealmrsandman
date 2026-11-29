@@ -34,8 +34,17 @@ every place that describes the plugin agrees. Work through the list that applies
 Run what CI runs for the plugins you touched:
 
 ```bash
+python3 tools/check_plugins.py
+```
+
+```bash
 claude plugin validate plugins/<name>
 ```
+
+`tools/check_plugins.py` (the `plugin-metadata` CI job) fails the build when
+any item above is missing or a `plugin.json` description differs from
+`marketplace.json`. The README table may word things more briefly, so it only
+checks that each plugin has a row.
 
 - token-meter: `cd plugins/token-meter && claude plugin test .`
 - token-efficiency-routing: `cd plugins/token-efficiency-routing && python3 -m py_compile scripts/*.py tests/*.py && python3 -B tests/test_hooks.py`
