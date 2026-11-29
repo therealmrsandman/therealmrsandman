@@ -46,8 +46,9 @@ any item above is missing or a `plugin.json` description differs from
 `marketplace.json`. The README table may word things more briefly, so it only
 checks that each plugin has a row.
 
-To run the same check before every local commit, enable the repo's hook once
-per clone:
+`.githooks/pre-commit` runs the same check before every local commit. A
+SessionStart hook in `.claude/settings.json` enables it whenever Claude Code
+opens the repo; outside Claude Code, enable it once per clone:
 
 ```bash
 git config core.hooksPath .githooks
