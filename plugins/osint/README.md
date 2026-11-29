@@ -36,7 +36,7 @@ osint-cases/acme-domains/
 | `github_code_search` | Own-exposure check: where a domain/email you own appears in public GitHub code (locations only, never contents). Needs `owner_confirmed: true` and `GITHUB_TOKEN` |
 | `geocode` | Places via OpenStreetMap Nominatim, max 5 results. Data © OpenStreetMap contributors, ODbL 1.0 |
 
-Each lookup saves its raw response as evidence and returns an `evidence_id`. Network calls send the User-Agent `osint-plugin/0.1 (+https://github.com/therealmrsandman/therealmrsandman)`, time out after 15 s, and wait at least 1 s between requests to the same host.
+Each lookup saves its raw response as evidence and returns an `evidence_id`. Network calls send the User-Agent `osint-plugin/0.1 (+https://github.com/therealmrsandman/therealmrsandman)`, time out after 15 s (crt.sh: 45 s, it is slow), and wait at least 1 s between requests to the same host.
 
 Page and map capture use a fresh browser context each time (no cookies or logins), check robots.txt first, and refuse private, loopback and cloud-metadata addresses, including redirects to them. They need Playwright, which is not bundled:
 

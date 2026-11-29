@@ -43,7 +43,8 @@ export async function buildReport({ root, caseName, title, findings = [], covere
     "",
     "## Findings",
     "",
-    ...findings.map((f, i) => `${i + 1}. ${line(f.text)} ${f.evidence.map((id) => `[${id}]`).join("")}`),
+    // Escape "[" in finding text so only the checked citations appended here look like citations.
+    ...findings.map((f, i) => `${i + 1}. ${line(f.text).replace(/\[/g, "\\[")} ${f.evidence.map((id) => `[${id}]`).join("")}`),
     "",
     "## Covered",
     "",

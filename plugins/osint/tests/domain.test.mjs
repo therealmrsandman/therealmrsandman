@@ -64,7 +64,7 @@ test("rdapLookup parses fixture without exposing contacts", async () => {
 test("rdapLookup 404", async () => {
   await assert.rejects(
     rdapLookup({ domain: "example.com", fetchImpl: respond("not found", 404), minGapMs: 0 }),
-    /rdap\.org unavailable \(HTTP 404\)/
+    /no RDAP record for example\.com/
   );
 });
 
@@ -183,4 +183,28 @@ test("waybackSnapshots strips credentials and fragment from URLs", async () => {
   assert.equal(new URL(url).searchParams.get("url"), "https://example.com/a");
   assert.equal(r.url, "https://example.com/a");
   assert.doesNotMatch(url, /secret/);
+});
+
+test("certSearch counts unique certificates by serial", async () => {
+  const { certSearch } = await import("../server/domain.mjs");
+  const body = JSON.stringify([
+    { serial_number: "aa", name_value: "a.example.com", not_before: "2025-01-01T00:00:00" },
+    { serial_number: "aa", name_value: "a.example.com", not_before: "2025-01-01T00:00:00" },
+    { serial_number: "bb", name_value: "b.example.com", not_before: "2025-02-01T00:00:00" },
+  ]);
+  const r = await certSearch({ domain: "example.com", minGapMs: 0, fetchImpl: respond(body) });
+  assert.equal(r.certificates, 2);
+});
+
+test("dnsLookup accepts _dmarc names and Unicode domains", async () => {
+  const seen = [];
+  const resolver = Object.fromEntries(METHODS.map((m) => [m, async (d) => (seen.push(d), Promise.reject(err("ENODATA")))]));
+  const a = await dnsLookup({ domain: "_dmarc.Example.com", resolver });
+  assert.equal(a.domain, "_dmarc.example.com");
+  const b = await dnsLookup({ domain: "exämple.com", resolver });
+  assert.equal(b.domain, "xn--exmple-cua.com");
+});
+
+test("rdapLookup 404 says no record", async () => {
+  await assert.rejects(rdapLookup({ domain: "example.com", fetchImpl: respond("nf", 404), minGapMs: 0 }), /no RDAP record for example\.com/);
 });

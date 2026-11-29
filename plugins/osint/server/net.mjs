@@ -1,12 +1,18 @@
+import { domainToASCII } from "node:url";
 // The only way out to the network: fixed User-Agent, timeout, per-host spacing.
 export const USER_AGENT = "osint-plugin/0.1 (+https://github.com/therealmrsandman/therealmrsandman)";
 
 const DOMAIN_RE = /^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{1,62}$/;
 const lastStart = new Map();
 
-export function normalizeDomain(input) {
-  const d = String(input ?? "").trim().toLowerCase().replace(/\.$/, "");
-  if (!DOMAIN_RE.test(d)) throw new Error(`invalid domain: ${input}`);
+// Unicode names become punycode; { underscore: true } allows service labels like _dmarc / _domainkey (DNS only).
+export function normalizeDomain(input, { underscore = false } = {}) {
+  let d = String(input ?? "").trim().toLowerCase().replace(/\.$/, "");
+  const prefix = underscore ? (d.match(/^(?:_[a-z0-9-]{1,62}\.)+/)?.[0] ?? "") : "";
+  let rest = d.slice(prefix.length);
+  if (/[^\x00-\x7f]/.test(rest) && !/[\s/:@]/.test(rest)) rest = domainToASCII(rest) || rest;
+  d = prefix + rest;
+  if (!DOMAIN_RE.test(rest)) throw new Error(`invalid domain: ${input}`);
   return d;
 }
 

@@ -21594,7 +21594,13 @@ async function claimId(dir, start) {
   }
 }
 async function listEvidence({ root: root2, caseName }) {
-  return (await readLines(join(caseDir(root2, caseName), "evidence.jsonl"))).map((l) => JSON.parse(l)).sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1)));
+  return (await readLines(join(caseDir(root2, caseName), "evidence.jsonl"))).map((l, i) => {
+    try {
+      return JSON.parse(l);
+    } catch {
+      throw new Error(`evidence.jsonl line ${i + 1} is not valid JSON (case ${caseName})`);
+    }
+  }).sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1)));
 }
 async function saveEvidence({ root: root2, caseName, ...item }) {
   return (await saveEvidenceBatch({ root: root2, caseName, items: [item] }))[0];
@@ -21650,12 +21656,17 @@ async function saveEvidenceBatch({ root: root2, caseName, items }) {
 import dns from "node:dns";
 
 // server/net.mjs
+import { domainToASCII } from "node:url";
 var USER_AGENT = "osint-plugin/0.1 (+https://github.com/therealmrsandman/therealmrsandman)";
 var DOMAIN_RE = /^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{1,62}$/;
 var lastStart = /* @__PURE__ */ new Map();
-function normalizeDomain(input) {
-  const d = String(input ?? "").trim().toLowerCase().replace(/\.$/, "");
-  if (!DOMAIN_RE.test(d)) throw new Error(`invalid domain: ${input}`);
+function normalizeDomain(input, { underscore = false } = {}) {
+  let d = String(input ?? "").trim().toLowerCase().replace(/\.$/, "");
+  const prefix = underscore ? d.match(/^(?:_[a-z0-9-]{1,62}\.)+/)?.[0] ?? "" : "";
+  let rest = d.slice(prefix.length);
+  if (/[^\x00-\x7f]/.test(rest) && !/[\s/:@]/.test(rest)) rest = domainToASCII(rest) || rest;
+  d = prefix + rest;
+  if (!DOMAIN_RE.test(rest)) throw new Error(`invalid domain: ${input}`);
   return d;
 }
 var sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -21738,7 +21749,7 @@ async function fetchJson(url, opts = {}) {
 var EMPTY_CODES = /* @__PURE__ */ new Set(["ENODATA", "ENOTFOUND", "NXDOMAIN", "ENONAME"]);
 var MISSING_CODES = /* @__PURE__ */ new Set(["ENOTFOUND", "NXDOMAIN", "ENONAME"]);
 async function dnsLookup({ domain, resolver = new dns.promises.Resolver() }) {
-  const d = normalizeDomain(domain);
+  const d = normalizeDomain(domain, { underscore: true });
   const calls = {
     A: () => resolver.resolve4(d),
     AAAA: () => resolver.resolve6(d),
@@ -21769,7 +21780,13 @@ var vcardFn = (entity) => entity?.vcardArray?.[1]?.find((p) => p[0] === "fn")?.[
 var EVENT_KEYS = { registration: "registration", expiration: "expiration", "last changed": "last_changed" };
 async function rdapLookup({ domain, fetchImpl, ...net }) {
   const d = normalizeDomain(domain);
-  const { data, raw } = await fetchJson(`https://rdap.org/domain/${d}`, { fetchImpl, label: "rdap.org", ...net });
+  let data, raw;
+  try {
+    ({ data, raw } = await fetchJson(`https://rdap.org/domain/${d}`, { fetchImpl, label: "rdap.org", ...net }));
+  } catch (e) {
+    if (/\(HTTP 404\)/.test(e.message)) throw new Error(`no RDAP record for ${d} (not registered, or its registry has no RDAP)`);
+    throw e;
+  }
   const registrar = vcardFn((data.entities ?? []).find((e) => e.roles?.includes("registrar")));
   const events = {};
   for (const ev of data.events ?? []) {
@@ -21793,7 +21810,9 @@ async function certSearch({ domain, fetchImpl, cap: cap2 = 500, ...net }) {
   if (!Array.isArray(data)) throw new Error("crt.sh returned non-JSON");
   const names = /* @__PURE__ */ new Set();
   const dates = [];
+  const certs = /* @__PURE__ */ new Set();
   for (const row of data) {
+    certs.add(String(row?.serial_number ?? row?.id ?? certs.size));
     for (const n of String(row?.name_value ?? "").split("\n")) {
       const name = n.trim().toLowerCase();
       if (name && !name.includes("@")) names.add(name);
@@ -21804,7 +21823,7 @@ async function certSearch({ domain, fetchImpl, cap: cap2 = 500, ...net }) {
   const all = [...names].sort();
   return {
     domain: d,
-    certificates: data.length,
+    certificates: certs.size,
     names: all.slice(0, cap2),
     truncated: all.length > cap2,
     first_seen: dates[0] ?? null,
@@ -21900,7 +21919,8 @@ async function buildReport({ root: root2, caseName, title, findings = [], covere
     "",
     "## Findings",
     "",
-    ...findings.map((f, i) => `${i + 1}. ${line(f.text)} ${f.evidence.map((id) => `[${id}]`).join("")}`),
+    // Escape "[" in finding text so only the checked citations appended here look like citations.
+    ...findings.map((f, i) => `${i + 1}. ${line(f.text).replace(/\[/g, "\\[")} ${f.evidence.map((id) => `[${id}]`).join("")}`),
     "",
     "## Covered",
     "",

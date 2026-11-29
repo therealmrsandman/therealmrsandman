@@ -88,3 +88,11 @@ test("saveEvidenceBatch is all-or-nothing", async () => {
   assert.deepEqual(evs.map((e) => e.id), ["e0001", "e0002"]);
   assert.equal((await listEvidence({ root, caseName: "c1" })).length, 2);
 });
+
+test("a corrupt evidence line is reported by line number", async () => {
+  const { appendFile } = await import("node:fs/promises");
+  const root = await tmp();
+  await saveEvidence({ root, caseName: "c1", ...base, content: "a" });
+  await appendFile(join(caseDir(root, "c1"), "evidence.jsonl"), '{"id":"e00\n');
+  await assert.rejects(listEvidence({ root, caseName: "c1" }), /evidence\.jsonl line 2 is not valid JSON/);
+});

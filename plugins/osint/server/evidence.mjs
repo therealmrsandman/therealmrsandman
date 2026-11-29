@@ -40,7 +40,13 @@ async function claimId(dir, start) {
 
 export async function listEvidence({ root, caseName }) {
   return (await readLines(join(caseDir(root, caseName), "evidence.jsonl")))
-    .map((l) => JSON.parse(l))
+    .map((l, i) => {
+      try {
+        return JSON.parse(l);
+      } catch {
+        throw new Error(`evidence.jsonl line ${i + 1} is not valid JSON (case ${caseName})`);
+      }
+    })
     .sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1)));
 }
 

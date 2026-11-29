@@ -72,3 +72,9 @@ test("unknown evidence id writes no report", async () => {
   await assert.rejects(buildReport(args(root, { findings: [{ text: "x", evidence: ["e0099"] }] })));
   await assert.rejects(access(join(caseDir(root, "c1"), "report.md")));
 });
+
+test("finding text cannot carry unchecked citations", async () => {
+  const root = await seeded();
+  const { markdown } = await buildReport(args(root, { findings: [{ text: "X owns Y [e0042]", evidence: ["e0001"] }] }));
+  assert.ok(markdown.includes("X owns Y \\[e0042] [e0001]"));
+});

@@ -6,7 +6,7 @@ const EMPTY_CODES = new Set(["ENODATA", "ENOTFOUND", "NXDOMAIN", "ENONAME"]);
 const MISSING_CODES = new Set(["ENOTFOUND", "NXDOMAIN", "ENONAME"]);
 
 export async function dnsLookup({ domain, resolver = new dns.promises.Resolver() }) {
-  const d = normalizeDomain(domain);
+  const d = normalizeDomain(domain, { underscore: true });
   const calls = {
     A: () => resolver.resolve4(d),
     AAAA: () => resolver.resolve6(d),
@@ -39,7 +39,13 @@ const EVENT_KEYS = { registration: "registration", expiration: "expiration", "la
 
 export async function rdapLookup({ domain, fetchImpl, ...net }) {
   const d = normalizeDomain(domain);
-  const { data, raw } = await fetchJson(`https://rdap.org/domain/${d}`, { fetchImpl, label: "rdap.org", ...net });
+  let data, raw;
+  try {
+    ({ data, raw } = await fetchJson(`https://rdap.org/domain/${d}`, { fetchImpl, label: "rdap.org", ...net }));
+  } catch (e) {
+    if (/\(HTTP 404\)/.test(e.message)) throw new Error(`no RDAP record for ${d} (not registered, or its registry has no RDAP)`);
+    throw e;
+  }
   const registrar = vcardFn((data.entities ?? []).find((e) => e.roles?.includes("registrar")));
   const events = {};
   for (const ev of data.events ?? []) {
@@ -66,7 +72,9 @@ export async function certSearch({ domain, fetchImpl, cap = 500, ...net }) {
   if (!Array.isArray(data)) throw new Error("crt.sh returned non-JSON");
   const names = new Set();
   const dates = [];
+  const certs = new Set();
   for (const row of data) {
+    certs.add(String(row?.serial_number ?? row?.id ?? certs.size));
     for (const n of String(row?.name_value ?? "").split("\n")) {
       const name = n.trim().toLowerCase();
       // Certificates can list email identities; those are people, not hosts.
@@ -78,7 +86,7 @@ export async function certSearch({ domain, fetchImpl, cap = 500, ...net }) {
   const all = [...names].sort();
   return {
     domain: d,
-    certificates: data.length,
+    certificates: certs.size,
     names: all.slice(0, cap),
     truncated: all.length > cap,
     first_seen: dates[0] ?? null,
