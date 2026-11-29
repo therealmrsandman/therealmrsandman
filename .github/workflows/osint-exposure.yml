@@ -1,0 +1,42 @@
+name: osint exposure count
+
+# Own-exposure check: counts where a domain or email you own appears in public GitHub code.
+# This repo is public, so the run shows only the match count, never the target or the matches.
+# Needs two repo secrets:
+#   OSINT_EXPOSURE_TARGET  the domain or email you own
+#   OSINT_SEARCH_TOKEN     a GitHub token (fine-grained, public repos read-only is enough)
+# For the full list (repo, path, link), run /osint:osint locally with GITHUB_TOKEN set.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  exposure-count:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Count matches
+        env:
+          GH_TOKEN: ${{ secrets.OSINT_SEARCH_TOKEN }}
+          TARGET: ${{ secrets.OSINT_EXPOSURE_TARGET }}
+        run: |
+          if [ -z "$GH_TOKEN" ] || [ -z "$TARGET" ]; then
+            echo "::error::Set the OSINT_SEARCH_TOKEN and OSINT_EXPOSURE_TARGET repo secrets."
+            exit 1
+          fi
+          result=$(gh api -X GET search/code -f q="\"$TARGET\"" \
+            --jq '"\(.total_count) \(.incomplete_results)"')
+          read -r count incomplete <<< "$result"
+          echo "Matches in public GitHub code: $count (incomplete: $incomplete)"
+          {
+            echo "### Own-exposure count"
+            echo "Matches in public GitHub code: **$count**"
+            if [ "$incomplete" = "true" ]; then
+              echo "GitHub reported incomplete results; the real count may be higher."
+            fi
+            if [ "$count" != "0" ]; then
+              echo "Run \`/osint:osint\` locally for the list of locations, and rotate any credential found."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
