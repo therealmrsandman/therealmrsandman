@@ -31,6 +31,16 @@ If a request breaks a rule, say which rule and offer the closest allowed researc
    - `uncertain`: what you could not confirm, conflicting sources, gaps.
 5. Give the user the report path and a short summary that keeps the citations.
 
+## Recipe: domains and companies
+
+1. `dns_lookup`: what the name resolves to, mail and name servers, TXT (SPF, verification records).
+2. `rdap_lookup`: registrar, registration and expiry dates, nameservers. Registrant contacts are never returned; do not look for them elsewhere.
+3. `cert_search`: hostnames listed in certificates. A name in a certificate is not proof the host is live or still in use.
+4. `wayback_snapshots` for the main site: when it first appeared and how often it changed.
+5. `report_build`, citing the evidence ids each tool returned.
+
+Lookup tools save their own evidence and return `evidence_id`; do not call `evidence_save` for them. If a source is down (crt.sh often is), say so under `uncertain` instead of retrying in a loop.
+
 ## Report contract
 
 - Every finding cites at least one evidence id; a claim without evidence is not a finding: put it under `uncertain`.
@@ -38,6 +48,6 @@ If a request breaks a rule, say which rule and offer the closest allowed researc
 
 ## Tools
 
-Available now: `evidence_save`, `evidence_list`, `report_build`.
+Available now: `evidence_save`, `evidence_list`, `report_build`, `dns_lookup`, `rdap_lookup`, `cert_search`, `wayback_snapshots`.
 
-Not available yet (later phases): DNS, certificate, RDAP and Wayback lookups; page and map capture; geocoding; the own-exposure code search. Until they ship, fetch public sources with the tools you have and save what you read with `evidence_save`.
+Not available yet (later phases): page and map capture; geocoding; the own-exposure code search. Until they ship, fetch public sources with the tools you have and save what you read with `evidence_save`.

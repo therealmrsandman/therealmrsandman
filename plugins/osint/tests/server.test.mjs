@@ -19,11 +19,19 @@ async function connect() {
 }
 const parse = (r) => JSON.parse(r.content[0].text);
 
-test("lists the three tools", async () => {
+test("lists the tools", async () => {
   const { client } = await connect();
   try {
     const names = (await client.listTools()).tools.map((t) => t.name).sort();
-    assert.deepEqual(names, ["evidence_list", "evidence_save", "report_build"]);
+    assert.deepEqual(names, [
+      "cert_search",
+      "dns_lookup",
+      "evidence_list",
+      "evidence_save",
+      "rdap_lookup",
+      "report_build",
+      "wayback_snapshots",
+    ]);
   } finally {
     await client.close();
   }
@@ -58,6 +66,25 @@ test("bad case name returns isError", async () => {
     });
     assert.equal(r.isError, true);
     assert.match(r.content[0].text, /invalid case name/);
+  } finally {
+    await client.close();
+  }
+});
+
+test("lookup tools reject bad input without network", async () => {
+  const { client } = await connect();
+  try {
+    const a = await client.callTool({ name: "cert_search", arguments: { case: "t2", domain: "https://x" } });
+    assert.equal(a.isError, true);
+    assert.match(a.content[0].text, /invalid domain/);
+    const b = await client.callTool({ name: "dns_lookup", arguments: { case: "../x", domain: "example.com" } });
+    assert.equal(b.isError, true);
+    assert.match(b.content[0].text, /invalid case name/);
+    const c = await client.callTool({ name: "wayback_snapshots", arguments: { case: "t2", url: "ftp://x.test" } });
+    assert.equal(c.isError, true);
+    assert.match(c.content[0].text, /invalid url/);
+    const list = await client.callTool({ name: "evidence_list", arguments: { case: "t2" } });
+    assert.deepEqual(JSON.parse(list.content[0].text), []);
   } finally {
     await client.close();
   }

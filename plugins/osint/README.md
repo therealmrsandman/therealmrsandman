@@ -27,8 +27,14 @@ osint-cases/acme-domains/
 | `evidence_save` | Save one source's raw content to a case; returns id, hash and path |
 | `evidence_list` | List a case's evidence |
 | `report_build` | Write `report.md`: cited findings, Covered, Uncertain, evidence table |
+| `dns_lookup` | A, AAAA, CNAME, MX, NS, TXT, SOA via the system resolver |
+| `rdap_lookup` | Registrar, status, key dates, nameservers from rdap.org (no registrant contacts) |
+| `cert_search` | Hostnames in certificate transparency logs (crt.sh), capped at 500 |
+| `wayback_snapshots` | Wayback Machine captures of a domain or URL (CDX API) |
 
-Coming in later phases: DNS, crt.sh, RDAP and Wayback lookups; page and map capture (Playwright); geocoding (Nominatim); an own-exposure GitHub code search.
+Each lookup saves its raw response as evidence and returns an `evidence_id`. Network calls send the User-Agent `osint-plugin/0.1 (+https://github.com/therealmrsandman/therealmrsandman)`, time out after 15 s, and wait at least 1 s between requests to the same host.
+
+Coming in later phases: page and map capture (Playwright); geocoding (Nominatim); an own-exposure GitHub code search.
 
 ## Guardrails
 

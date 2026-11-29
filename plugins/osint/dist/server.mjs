@@ -21628,6 +21628,185 @@ async function saveEvidence({ root: root2, caseName, source, kind, summary, cont
   return run;
 }
 
+// server/domain.mjs
+import dns from "node:dns";
+
+// server/net.mjs
+var USER_AGENT = "osint-plugin/0.1 (+https://github.com/therealmrsandman/therealmrsandman)";
+var DOMAIN_RE = /^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{1,62}$/;
+var lastStart = /* @__PURE__ */ new Map();
+function normalizeDomain(input) {
+  const d = String(input ?? "").trim().toLowerCase().replace(/\.$/, "");
+  if (!DOMAIN_RE.test(d)) throw new Error(`invalid domain: ${input}`);
+  return d;
+}
+var sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function reserveSlot(host, minGapMs) {
+  const now = Date.now();
+  const start = Math.max(now, (lastStart.get(host) ?? -Infinity) + minGapMs);
+  lastStart.set(host, start);
+  return start - now;
+}
+async function fetchText(url, { fetchImpl = fetch, timeoutMs = 15e3, minGapMs = 1e3, label } = {}) {
+  const host = new URL(url).host;
+  const name = label ?? host;
+  const wait = reserveSlot(host, minGapMs);
+  if (wait > 0) await sleep(wait);
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(new DOMException("timeout", "TimeoutError")), timeoutMs);
+  const timedOut = (e) => ctl.signal.aborted || e?.name === "TimeoutError" || e?.name === "AbortError";
+  try {
+    let res;
+    try {
+      res = await fetchImpl(url, {
+        headers: { "user-agent": USER_AGENT, accept: "application/json, text/plain, */*" },
+        signal: ctl.signal,
+        redirect: "follow"
+      });
+    } catch (e) {
+      if (timedOut(e)) throw new Error(`timeout fetching ${host}`);
+      throw new Error(`${name} unreachable: ${e?.message ?? e}`);
+    }
+    if (!res.ok) throw new Error(`${name} unavailable (HTTP ${res.status})`);
+    try {
+      return await res.text();
+    } catch (e) {
+      if (timedOut(e)) throw new Error(`timeout fetching ${host}`);
+      throw e;
+    }
+  } finally {
+    clearTimeout(timer);
+  }
+}
+async function fetchJson(url, opts = {}) {
+  const raw = await fetchText(url, opts);
+  const name = opts.label ?? new URL(url).host;
+  try {
+    if (!raw.trim()) throw new Error("empty");
+    return { data: JSON.parse(raw), raw };
+  } catch {
+    throw new Error(`${name} returned non-JSON`);
+  }
+}
+
+// server/domain.mjs
+var EMPTY_CODES = /* @__PURE__ */ new Set(["ENODATA", "ENOTFOUND", "NXDOMAIN", "ENONAME"]);
+var MISSING_CODES = /* @__PURE__ */ new Set(["ENOTFOUND", "NXDOMAIN", "ENONAME"]);
+async function dnsLookup({ domain, resolver = new dns.promises.Resolver() }) {
+  const d = normalizeDomain(domain);
+  const calls = {
+    A: () => resolver.resolve4(d),
+    AAAA: () => resolver.resolve6(d),
+    CNAME: () => resolver.resolveCname(d),
+    MX: () => resolver.resolveMx(d),
+    NS: () => resolver.resolveNs(d),
+    TXT: () => resolver.resolveTxt(d),
+    SOA: () => resolver.resolveSoa(d)
+  };
+  const keys = Object.keys(calls);
+  const settled = await Promise.allSettled(keys.map((k) => calls[k]()));
+  const records = {};
+  let missing = 0;
+  settled.forEach((s, i) => {
+    const k = keys[i];
+    if (s.status === "fulfilled") {
+      records[k] = k === "TXT" ? s.value.map((chunks) => chunks.join("")) : s.value;
+      return;
+    }
+    const code = s.reason?.code;
+    if (!EMPTY_CODES.has(code)) throw new Error(`dns ${k} lookup failed for ${d}: ${code ?? s.reason?.message}`);
+    if (MISSING_CODES.has(code)) missing++;
+    records[k] = k === "SOA" ? null : [];
+  });
+  return { domain: d, nxdomain: missing === keys.length, records, raw: JSON.stringify(records) };
+}
+var vcardFn = (entity) => entity?.vcardArray?.[1]?.find((p) => p[0] === "fn")?.[3] ?? null;
+var EVENT_KEYS = { registration: "registration", expiration: "expiration", "last changed": "last_changed" };
+async function rdapLookup({ domain, fetchImpl, ...net }) {
+  const d = normalizeDomain(domain);
+  const { data, raw } = await fetchJson(`https://rdap.org/domain/${d}`, { fetchImpl, label: "rdap.org", ...net });
+  const registrar = vcardFn((data.entities ?? []).find((e) => e.roles?.includes("registrar")));
+  const events = {};
+  for (const ev of data.events ?? []) {
+    const key = EVENT_KEYS[ev.eventAction];
+    if (key) events[key] = ev.eventDate;
+  }
+  return {
+    domain: d,
+    registrar,
+    status: data.status ?? [],
+    events,
+    nameservers: (data.nameservers ?? []).map((n) => String(n.ldhName ?? "").toLowerCase()).filter(Boolean),
+    raw
+  };
+}
+async function certSearch({ domain, fetchImpl, cap = 500, ...net }) {
+  const d = normalizeDomain(domain);
+  const url = `https://crt.sh/?q=%25.${d}&output=json`;
+  const { data, raw } = await fetchJson(url, { fetchImpl, label: "crt.sh", ...net });
+  if (!Array.isArray(data)) throw new Error("crt.sh returned non-JSON");
+  const names = /* @__PURE__ */ new Set();
+  const dates = [];
+  for (const row of data) {
+    for (const n of String(row?.name_value ?? "").split("\n")) {
+      const name = n.trim().toLowerCase();
+      if (name) names.add(name);
+    }
+    if (row?.not_before) dates.push(String(row.not_before));
+  }
+  dates.sort();
+  const all = [...names].sort();
+  return {
+    domain: d,
+    certificates: data.length,
+    names: all.slice(0, cap),
+    truncated: all.length > cap,
+    first_seen: dates[0] ?? null,
+    last_seen: dates.at(-1) ?? null,
+    raw
+  };
+}
+function waybackTarget(input) {
+  const s = String(input ?? "").trim();
+  if (/^[a-z][a-z0-9+.-]*:/i.test(s)) {
+    let u;
+    try {
+      u = new URL(s);
+    } catch {
+      throw new Error(`invalid url: ${input}`);
+    }
+    if (u.protocol !== "http:" && u.protocol !== "https:") throw new Error(`invalid url: ${input}`);
+    normalizeDomain(u.hostname);
+    return u.href;
+  }
+  return normalizeDomain(s);
+}
+async function waybackSnapshots({ url, fetchImpl, limit = 50, ...net }) {
+  const target = waybackTarget(url);
+  const n = Math.min(Math.max(1, Math.trunc(Number(limit) || 50)), 1e3);
+  const q = new URLSearchParams({
+    url: target,
+    output: "json",
+    limit: String(n),
+    fl: "timestamp,original,statuscode,mimetype,digest",
+    collapse: "digest"
+  });
+  const { data, raw } = await fetchJson(`https://web.archive.org/cdx/search/cdx?${q}`, {
+    fetchImpl,
+    label: "web.archive.org",
+    ...net
+  });
+  if (!Array.isArray(data)) throw new Error("web.archive.org returned non-JSON");
+  const snapshots = data.slice(1).map(([timestamp, original, status]) => ({
+    timestamp,
+    original,
+    status,
+    archive_url: `https://web.archive.org/web/${timestamp}/${original}`
+  }));
+  const stamps = snapshots.map((s) => s.timestamp).sort();
+  return { url: target, count: snapshots.length, first: stamps[0] ?? null, last: stamps.at(-1) ?? null, snapshots, raw };
+}
+
 // server/report.mjs
 import { writeFile as writeFile2, stat } from "node:fs/promises";
 import { join as join2 } from "node:path";
@@ -21735,5 +21914,64 @@ server.registerTool(
     const { path } = await buildReport({ root: root(), caseName, ...rest });
     return { path };
   })
+);
+function lookupTool(name, description, inputSchema, run) {
+  server.registerTool(
+    name,
+    { description, inputSchema: { case: caseArg, ...inputSchema } },
+    wrap(async ({ case: caseName, ...args }) => {
+      assertCaseName(caseName);
+      const { result, source, kind, summary } = await run(args);
+      const { raw, ...shown } = result;
+      const ev = await saveEvidence({ root: root(), caseName, source, kind, summary, content: raw, ext: "json" });
+      return { ...shown, evidence_id: ev.id };
+    })
+  );
+}
+var domainArg = { domain: external_exports.string().describe("Bare domain name, e.g. example.com") };
+lookupTool("dns_lookup", "Passive DNS lookup (A, AAAA, CNAME, MX, NS, TXT, SOA) via the system resolver. Saves the records as evidence.", domainArg, async ({ domain }) => {
+  const result = await dnsLookup({ domain });
+  const n = Object.values(result.records).reduce((a, v) => a + (Array.isArray(v) ? v.length : v ? 1 : 0), 0);
+  return {
+    result,
+    source: `dns:${result.domain}`,
+    kind: "dns",
+    summary: result.nxdomain ? `dns: ${result.domain} does not exist (NXDOMAIN)` : `dns: ${n} records for ${result.domain}`
+  };
+});
+lookupTool("rdap_lookup", "Registration data from rdap.org: registrar, status, key dates, nameservers. Never returns registrant or contact details. Saves the raw RDAP response as evidence.", domainArg, async ({ domain }) => {
+  const result = await rdapLookup({ domain });
+  return {
+    result,
+    source: `https://rdap.org/domain/${result.domain}`,
+    kind: "rdap",
+    summary: `rdap: ${result.domain} registrar ${result.registrar ?? "unknown"}, registered ${result.events.registration ?? "unknown"}`
+  };
+});
+lookupTool("cert_search", "Certificate transparency search on crt.sh: hostnames that appear in certificates for a domain and its subdomains (not proof a host is live). Saves the raw response as evidence.", domainArg, async ({ domain }) => {
+  const result = await certSearch({ domain });
+  return {
+    result,
+    source: `https://crt.sh/?q=%25.${result.domain}&output=json`,
+    kind: "cert",
+    summary: `crt.sh: ${result.certificates} certificates, ${result.names.length}${result.truncated ? "+" : ""} names for ${result.domain}`
+  };
+});
+lookupTool(
+  "wayback_snapshots",
+  "Wayback Machine captures of a domain or http(s) URL (CDX API, de-duplicated by content). Saves the raw response as evidence.",
+  {
+    url: external_exports.string().describe("Domain or http(s) URL"),
+    limit: external_exports.number().int().min(1).max(1e3).optional().describe("Max snapshots (default 50)")
+  },
+  async ({ url, limit }) => {
+    const result = await waybackSnapshots({ url, limit });
+    return {
+      result,
+      source: `https://web.archive.org/cdx/search/cdx?url=${encodeURIComponent(result.url)}`,
+      kind: "wayback",
+      summary: `wayback: ${result.count} snapshots of ${result.url}${result.count ? ` (${result.first}\u2013${result.last})` : ""}`
+    };
+  }
 );
 await server.connect(new StdioServerTransport());
