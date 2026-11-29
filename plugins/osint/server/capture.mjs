@@ -2,7 +2,9 @@
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
 import { join, delimiter } from "node:path";
-import { checkTarget, robotsAllows } from "./guard.mjs";
+import http from "node:http";
+import https from "node:https";
+import { checkTarget, resolveTarget, robotsAllows } from "./guard.mjs";
 import { USER_AGENT } from "./net.mjs";
 
 export const NEEDS_PLAYWRIGHT =
@@ -46,9 +48,53 @@ export async function loadPlaywright({ bases } = {}) {
   return null;
 }
 
+const RESOURCE_MAX = 25 * 1024 * 1024;
+const HOP_HEADERS = new Set(["connection", "keep-alive", "transfer-encoding", "upgrade", "proxy-connection", "host", "accept-encoding"]);
+
+// Fetch one browser request ourselves, connecting to the already-checked IP (no second DNS lookup,
+// so DNS rebinding cannot swap in a private address). Redirects are not followed here: the 3xx goes
+// back to the browser, whose next request is routed and checked again.
+export function pinnedFetch({ url, method, headers, body, address, family, timeoutMs = 20000 }) {
+  const u = new URL(url);
+  const mod = u.protocol === "https:" ? https : http;
+  const hdrs = Object.fromEntries(Object.entries(headers ?? {}).filter(([k]) => !HOP_HEADERS.has(k.toLowerCase())));
+  hdrs["accept-encoding"] = "identity";
+  return new Promise((resolve, reject) => {
+    const req = mod.request(
+      u,
+      {
+        method,
+        headers: hdrs,
+        servername: u.hostname,
+        lookup: (_h, opts, cb) => (opts?.all ? cb(null, [{ address, family }]) : cb(null, address, family)),
+        timeout: timeoutMs,
+      },
+      (res) => {
+        const chunks = [];
+        let size = 0;
+        res.on("data", (c) => {
+          size += c.length;
+          if (size > RESOURCE_MAX) return req.destroy(new Error("resource too large"));
+          chunks.push(c);
+        });
+        res.on("end", () => {
+          const out = {};
+          for (const [k, v] of Object.entries(res.headers)) if (!HOP_HEADERS.has(k)) out[k] = Array.isArray(v) ? v.join(", ") : String(v);
+          resolve({ status: res.statusCode, headers: out, body: Buffer.concat(chunks) });
+        });
+        res.on("error", reject);
+      }
+    );
+    req.on("timeout", () => req.destroy(new Error("timeout")));
+    req.on("error", reject);
+    if (body) req.write(body);
+    req.end();
+  });
+}
+
 const cap = (s, max) => (s.length > max ? [s.slice(0, max), true] : [s, false]);
 
-export async function capturePage({ url, preset = "page", playwright, lookup, fetchImpl, timeoutMs = 30000, ...net }) {
+export async function capturePage({ url, preset = "page", playwright, lookup, fetchImpl, fetchPinned = pinnedFetch, timeoutMs = 30000, ...net }) {
   const p = PRESETS[preset];
   if (!p) throw new Error(`unknown preset: ${preset}`);
   const u = await checkTarget(url, { lookup });
@@ -60,20 +106,36 @@ export async function capturePage({ url, preset = "page", playwright, lookup, fe
   let timer;
   try {
     const work = (async () => {
-      const context = await browser.newContext({ userAgent: USER_AGENT, viewport: p.viewport });
+      const context = await browser.newContext({ userAgent: USER_AGENT, viewport: p.viewport, serviceWorkers: "block" });
+      // WebSockets bypass page.route; a capture never needs them, so refuse them all.
+      if (context.routeWebSocket) await context.routeWebSocket(/.*/, (ws) => ws.close());
       const page = await context.newPage();
       let blockedNav = null;
-      // Every request (redirects included) is re-checked, so a public page cannot pull in private targets.
+      // Every request (redirects included) is checked and then fetched by us at the checked IP.
       await page.route("**/*", async (route) => {
         const req = route.request();
         const reqUrl = req.url();
         if (/^(data|blob):/i.test(reqUrl)) return route.continue();
+        const mainNav = req.isNavigationRequest() && (!req.frame || req.frame() === page.mainFrame());
+        let target;
         try {
-          await checkTarget(reqUrl, { lookup });
-          return route.continue();
+          target = await resolveTarget(reqUrl, { lookup });
         } catch (e) {
-          if (req.isNavigationRequest()) blockedNav ??= e;
+          if (mainNav) blockedNav ??= e;
           return route.abort("blockedbyclient");
+        }
+        try {
+          const r = await fetchPinned({
+            url: reqUrl,
+            method: req.method?.() ?? "GET",
+            headers: req.headers?.() ?? {},
+            body: req.postDataBuffer?.() ?? null,
+            address: target.address,
+            family: target.family,
+          });
+          return route.fulfill({ status: r.status, headers: r.headers, body: r.body });
+        } catch {
+          return route.abort("failed");
         }
       });
       let resp;

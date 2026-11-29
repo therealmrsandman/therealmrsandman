@@ -38,7 +38,8 @@ export function isPrivateAddress(ip) {
   return true; // not an IP: treat as unsafe
 }
 
-export async function checkTarget(url, { lookup = dns.promises.lookup } = {}) {
+// Resolve once and return the checked address, so callers can connect to exactly that IP.
+export async function resolveTarget(url, { lookup = dns.promises.lookup } = {}) {
   let u;
   try {
     u = new URL(url);
@@ -49,7 +50,11 @@ export async function checkTarget(url, { lookup = dns.promises.lookup } = {}) {
   const host = u.hostname.replace(/^\[|\]$/g, "");
   const addrs = isIP(host) ? [{ address: host }] : await lookup(host, { all: true });
   if (!addrs.length || addrs.some((a) => isPrivateAddress(a.address))) throw new Error(`blocked private address: ${host}`);
-  return u;
+  return { url: u, address: addrs[0].address, family: isIP(addrs[0].address) };
+}
+
+export async function checkTarget(url, opts) {
+  return (await resolveTarget(url, opts)).url;
 }
 
 function ruleRegex(path) {

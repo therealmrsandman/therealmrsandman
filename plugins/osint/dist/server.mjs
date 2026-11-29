@@ -3760,7 +3760,7 @@ var require_schemes = __commonJS({
       urnComponent.nss = (uuidComponent.uuid || "").toLowerCase();
       return urnComponent;
     }
-    var http = (
+    var http2 = (
       /** @type {SchemeHandler} */
       {
         scheme: "http",
@@ -3769,11 +3769,11 @@ var require_schemes = __commonJS({
         serialize: httpSerialize
       }
     );
-    var https = (
+    var https2 = (
       /** @type {SchemeHandler} */
       {
         scheme: "https",
-        domainHost: http.domainHost,
+        domainHost: http2.domainHost,
         parse: httpParse,
         serialize: httpSerialize
       }
@@ -3817,8 +3817,8 @@ var require_schemes = __commonJS({
     var SCHEMES = (
       /** @type {Record<SchemeName, SchemeHandler>} */
       {
-        http,
-        https,
+        http: http2,
+        https: https2,
         ws,
         wss,
         urn,
@@ -21882,6 +21882,8 @@ async function buildReport({ root: root2, caseName, title, findings = [], covere
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
 import { join as join3, delimiter } from "node:path";
+import http from "node:http";
+import https from "node:https";
 
 // server/guard.mjs
 import dns2 from "node:dns";
@@ -21918,7 +21920,7 @@ function isPrivateAddress(ip) {
   if (v === 6) return blocked.check(a, "ipv6");
   return true;
 }
-async function checkTarget(url, { lookup = dns2.promises.lookup } = {}) {
+async function resolveTarget(url, { lookup = dns2.promises.lookup } = {}) {
   let u;
   try {
     u = new URL(url);
@@ -21929,7 +21931,10 @@ async function checkTarget(url, { lookup = dns2.promises.lookup } = {}) {
   const host = u.hostname.replace(/^\[|\]$/g, "");
   const addrs = isIP(host) ? [{ address: host }] : await lookup(host, { all: true });
   if (!addrs.length || addrs.some((a) => isPrivateAddress(a.address))) throw new Error(`blocked private address: ${host}`);
-  return u;
+  return { url: u, address: addrs[0].address, family: isIP(addrs[0].address) };
+}
+async function checkTarget(url, opts) {
+  return (await resolveTarget(url, opts)).url;
 }
 function ruleRegex(path) {
   const anchored = path.endsWith("$");
@@ -22027,8 +22032,47 @@ async function loadPlaywright({ bases } = {}) {
   }
   return null;
 }
+var RESOURCE_MAX = 25 * 1024 * 1024;
+var HOP_HEADERS = /* @__PURE__ */ new Set(["connection", "keep-alive", "transfer-encoding", "upgrade", "proxy-connection", "host", "accept-encoding"]);
+function pinnedFetch({ url, method, headers, body, address, family, timeoutMs = 2e4 }) {
+  const u = new URL(url);
+  const mod = u.protocol === "https:" ? https : http;
+  const hdrs = Object.fromEntries(Object.entries(headers ?? {}).filter(([k]) => !HOP_HEADERS.has(k.toLowerCase())));
+  hdrs["accept-encoding"] = "identity";
+  return new Promise((resolve, reject) => {
+    const req = mod.request(
+      u,
+      {
+        method,
+        headers: hdrs,
+        servername: u.hostname,
+        lookup: (_h, opts, cb) => opts?.all ? cb(null, [{ address, family }]) : cb(null, address, family),
+        timeout: timeoutMs
+      },
+      (res) => {
+        const chunks = [];
+        let size = 0;
+        res.on("data", (c) => {
+          size += c.length;
+          if (size > RESOURCE_MAX) return req.destroy(new Error("resource too large"));
+          chunks.push(c);
+        });
+        res.on("end", () => {
+          const out = {};
+          for (const [k, v] of Object.entries(res.headers)) if (!HOP_HEADERS.has(k)) out[k] = Array.isArray(v) ? v.join(", ") : String(v);
+          resolve({ status: res.statusCode, headers: out, body: Buffer.concat(chunks) });
+        });
+        res.on("error", reject);
+      }
+    );
+    req.on("timeout", () => req.destroy(new Error("timeout")));
+    req.on("error", reject);
+    if (body) req.write(body);
+    req.end();
+  });
+}
 var cap = (s, max) => s.length > max ? [s.slice(0, max), true] : [s, false];
-async function capturePage({ url, preset = "page", playwright, lookup, fetchImpl, timeoutMs = 3e4, ...net }) {
+async function capturePage({ url, preset = "page", playwright, lookup, fetchImpl, fetchPinned = pinnedFetch, timeoutMs = 3e4, ...net }) {
   const p = PRESETS[preset];
   if (!p) throw new Error(`unknown preset: ${preset}`);
   const u = await checkTarget(url, { lookup });
@@ -22039,19 +22083,34 @@ async function capturePage({ url, preset = "page", playwright, lookup, fetchImpl
   let timer;
   try {
     const work = (async () => {
-      const context = await browser.newContext({ userAgent: USER_AGENT, viewport: p.viewport });
+      const context = await browser.newContext({ userAgent: USER_AGENT, viewport: p.viewport, serviceWorkers: "block" });
+      if (context.routeWebSocket) await context.routeWebSocket(/.*/, (ws) => ws.close());
       const page = await context.newPage();
       let blockedNav = null;
       await page.route("**/*", async (route) => {
         const req = route.request();
         const reqUrl = req.url();
         if (/^(data|blob):/i.test(reqUrl)) return route.continue();
+        const mainNav = req.isNavigationRequest() && (!req.frame || req.frame() === page.mainFrame());
+        let target;
         try {
-          await checkTarget(reqUrl, { lookup });
-          return route.continue();
+          target = await resolveTarget(reqUrl, { lookup });
         } catch (e) {
-          if (req.isNavigationRequest()) blockedNav ??= e;
+          if (mainNav) blockedNav ??= e;
           return route.abort("blockedbyclient");
+        }
+        try {
+          const r = await fetchPinned({
+            url: reqUrl,
+            method: req.method?.() ?? "GET",
+            headers: req.headers?.() ?? {},
+            body: req.postDataBuffer?.() ?? null,
+            address: target.address,
+            family: target.family
+          });
+          return route.fulfill({ status: r.status, headers: r.headers, body: r.body });
+        } catch {
+          return route.abort("failed");
         }
       });
       let resp;
