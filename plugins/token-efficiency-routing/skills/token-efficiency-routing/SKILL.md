@@ -1,6 +1,6 @@
 ---
 name: token-efficiency-routing
-description: Use when starting any task, deciding what to read or search next, choosing a model or agent for a piece of work, or handing work to or receiving output from an agent.
+description: Keeps context to the minimum a task needs and sends each piece of work to the smallest agent that can do it. Use when starting any task, deciding what to read or search next, choosing a model or agent for a piece of work, or handing work to or receiving output from an agent.
 ---
 
 # Token Efficiency & Task Routing
@@ -29,16 +29,18 @@ Companion skills, loaded only when needed:
 ## Routing: when spawning agents
 The session's own model is fixed; route by choosing the agent.
 
-| Task | Agent | Model |
-|---|---|---|
-| Extraction, classification, lookup, formatting | `extractor` | `haiku` |
-| Routine implementation, edits, summaries | `worker` | `sonnet` |
-| Strategy, hard analysis, final decisions | `reasoner` | `opus` |
+| Task | Agent |
+|---|---|
+| Extraction, classification, lookup, formatting | `extractor` (smallest model) |
+| Routine implementation, edits, summaries | `worker` (mid-size model) |
+| Strategy, hard analysis, final decisions | `reasoner` (largest model) |
+
+Each agent's model is set in its `agents/*.md` file, so it changes in one place.
 
 Pick the smallest agent that can do the job; escalate only on low confidence or `partial` status.
 
 ## Handoffs
-- Pass a summary, never the full research history.
+- Pass a summary, not the full research history: the receiving agent starts cold and only needs the conclusions.
 - Send only the facts the receiving agent needs.
 - Keep working memory (scratch, per task) separate from permanent memory (`.claude/memory.md`); persist only the latter.
 
@@ -49,16 +51,16 @@ Pick the smallest agent that can do the job; escalate only on low confidence or 
 ```json
 {
   "status": "complete",
-  "decision": "advance",
+  "decision": "proceed",
   "confidence": 0.86,
   "evidence_count": 7,
   "key_findings": [],
   "risks": [],
-  "next_action": "supplier_validation"
+  "next_action": "run_tests"
 }
 ```
 
-Never return reasoning chains or research logs to the orchestrator.
+Don't return reasoning chains or research logs to the orchestrator: it pays for every token it reads, and it needs the result, not how the agent got there.
 
 ## Self-improvement
 After each task, check: did any step waste tokens, repeat work, or stall on where to start?
