@@ -54,6 +54,9 @@ jobs:
       - name: Tests
         working-directory: plugins/osint
         run: npm test
+      - name: Bundle is up to date
+        working-directory: plugins/osint
+        run: npm run build && git diff --exit-code dist/
 
   dashboard:
     runs-on: ubuntu-latest

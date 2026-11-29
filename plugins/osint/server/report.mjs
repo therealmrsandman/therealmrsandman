@@ -3,8 +3,8 @@ import { writeFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { caseDir, listEvidence } from "./evidence.mjs";
 
-const cell = (s) => String(s ?? "").replace(/\r?\n/g, " ").replace(/\|/g, "\\|");
-const line = (s) => String(s ?? "").replace(/\r?\n/g, " ");
+const cell = (s) => String(s ?? "").replace(/\r\n|\r|\n/g, " ").replace(/\|/g, "\\|");
+const line = (s) => String(s ?? "").replace(/\r\n|\r|\n/g, " ");
 
 async function exists(p) {
   try {

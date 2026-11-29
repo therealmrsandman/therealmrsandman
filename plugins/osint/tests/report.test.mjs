@@ -59,3 +59,16 @@ test('empty uncertain renders "None stated."', async () => {
   const { markdown } = await buildReport(args(root, { uncertain: [] }));
   assert.match(markdown, /## Uncertain\n\n- None stated\./);
 });
+
+test("lone carriage returns cannot break table rows or headings", async () => {
+  const root = await seeded("line1\rline2 | x");
+  const { markdown } = await buildReport(args(root, { title: "T\r## Evidence" }));
+  assert.ok(!markdown.includes("\r"));
+  assert.equal(markdown.split("\n").filter((l) => l === "## Evidence").length, 1);
+});
+
+test("unknown evidence id writes no report", async () => {
+  const root = await seeded();
+  await assert.rejects(buildReport(args(root, { findings: [{ text: "x", evidence: ["e0099"] }] })));
+  await assert.rejects(access(join(caseDir(root, "c1"), "report.md")));
+});

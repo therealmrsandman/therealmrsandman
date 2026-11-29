@@ -25,8 +25,23 @@ async function readLines(file) {
   }
 }
 
+// Claim the next free id on disk (O_EXCL), so separate server processes never share one.
+async function claimId(dir, start) {
+  for (let n = start; ; n++) {
+    const id = "e" + String(n).padStart(4, "0");
+    try {
+      await writeFile(join(dir, "ids", id), "", { flag: "wx" });
+      return id;
+    } catch (e) {
+      if (e.code !== "EEXIST") throw e;
+    }
+  }
+}
+
 export async function listEvidence({ root, caseName }) {
-  return (await readLines(join(caseDir(root, caseName), "evidence.jsonl"))).map((l) => JSON.parse(l));
+  return (await readLines(join(caseDir(root, caseName), "evidence.jsonl")))
+    .map((l) => JSON.parse(l))
+    .sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1)));
 }
 
 export async function saveEvidence({ root, caseName, source, kind, summary, content, ext = "txt" }) {
@@ -38,8 +53,9 @@ export async function saveEvidence({ root, caseName, source, kind, summary, cont
   const prev = locks.get(dir) ?? Promise.resolve();
   const run = prev.catch(() => {}).then(async () => {
     await mkdir(join(dir, "artifacts"), { recursive: true });
+    await mkdir(join(dir, "ids"), { recursive: true });
     const log = join(dir, "evidence.jsonl");
-    const id = "e" + String((await readLines(log)).length + 1).padStart(4, "0");
+    const id = await claimId(dir, (await readLines(log)).length + 1);
     const path = `artifacts/${id}.${ext}`;
     await writeFile(join(dir, path), buf);
     const ev = {

@@ -52,3 +52,26 @@ test("rejects empty source or summary", async () => {
   await assert.rejects(saveEvidence({ root, caseName: "c1", ...base, source: "", content: "x" }), /source and summary are required/);
   await assert.rejects(saveEvidence({ root, caseName: "c1", ...base, summary: "", content: "x" }), /source and summary are required/);
 });
+
+test("saves from two processes get distinct ids and artifacts", async () => {
+  const { spawn } = await import("node:child_process");
+  const root = await tmp();
+  const mod = new URL("../server/evidence.mjs", import.meta.url).href;
+  const script = `const { saveEvidence } = await import(${JSON.stringify(mod)});
+    await Promise.all(Array.from({ length: 20 }, (_, i) =>
+      saveEvidence({ root: process.argv[1], caseName: "c1", source: "s", kind: "k", summary: "s", content: process.pid + "-" + i })));`;
+  const run = () =>
+    new Promise((res, rej) => {
+      const p = spawn(process.execPath, ["--input-type=module", "-e", script, root], { stdio: "inherit" });
+      p.on("exit", (c) => (c === 0 ? res() : rej(new Error("child exit " + c))));
+    });
+  await Promise.all([run(), run()]);
+  const evs = await listEvidence({ root, caseName: "c1" });
+  assert.equal(evs.length, 40);
+  assert.equal(new Set(evs.map((e) => e.id)).size, 40);
+  const { createHash } = await import("node:crypto");
+  for (const e of evs) {
+    const buf = await readFile(join(caseDir(root, "c1"), e.path));
+    assert.equal(createHash("sha256").update(buf).digest("hex"), e.sha256, e.id);
+  }
+});

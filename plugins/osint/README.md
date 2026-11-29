@@ -9,11 +9,7 @@ claude plugin marketplace add therealmrsandman/therealmrsandman
 claude plugin install osint@therealmrsandman
 ```
 
-The MCP server needs its Node dependencies once, in the installed plugin folder:
-
-```bash
-npm install --omit=dev
-```
+The MCP server ships as one bundled file (`dist/server.mjs`), so it needs only Node 22: no `npm install`.
 
 Cases are written to `./osint-cases/<case>/` in the current directory (set `OSINT_ROOT` to change it):
 
@@ -43,11 +39,15 @@ Coming in later phases: DNS, crt.sh, RDAP and Wayback lookups; page and map capt
 - Own-exposure checks only on targets the user states they own.
 - Never show secret values.
 
-## Tests
+## Development
 
 ```bash
+npm ci
 npm test
+npm run build   # rebuild dist/server.mjs after changing server/; CI fails if it is stale
 ```
+
+Each case is meant for one investigation at a time; ids are claimed on disk (`ids/`), so several Claude sessions can still save to the same case safely.
 
 ## Credit
 
