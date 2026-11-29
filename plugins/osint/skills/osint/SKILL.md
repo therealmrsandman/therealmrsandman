@@ -36,7 +36,7 @@ If a request breaks a rule, say which rule and offer the closest allowed researc
 1. `dns_lookup`: what the name resolves to, mail and name servers, TXT (SPF, verification records).
 2. `rdap_lookup`: registrar, registration and expiry dates, nameservers. Registrant contacts are never returned; do not look for them elsewhere.
 3. `cert_search`: hostnames listed in certificates. A name in a certificate is not proof the host is live or still in use.
-4. `wayback_snapshots` for the main site: when it first appeared and how often it changed.
+4. `wayback_snapshots` for the main site: when it first appeared and how often it changed. Results run oldest first; if `truncated` is true, `last` is not the latest capture, so say so.
 5. `report_build`, citing the evidence ids each tool returned.
 
 Lookup tools save their own evidence and return `evidence_id`; do not call `evidence_save` for them. If a source is down (crt.sh often is), say so under `uncertain` instead of retrying in a loop.

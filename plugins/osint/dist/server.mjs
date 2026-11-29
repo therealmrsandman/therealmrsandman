@@ -21751,7 +21751,7 @@ async function certSearch({ domain, fetchImpl, cap = 500, ...net }) {
   for (const row of data) {
     for (const n of String(row?.name_value ?? "").split("\n")) {
       const name = n.trim().toLowerCase();
-      if (name) names.add(name);
+      if (name && !name.includes("@")) names.add(name);
     }
     if (row?.not_before) dates.push(String(row.not_before));
   }
@@ -21778,6 +21778,9 @@ function waybackTarget(input) {
     }
     if (u.protocol !== "http:" && u.protocol !== "https:") throw new Error(`invalid url: ${input}`);
     normalizeDomain(u.hostname);
+    u.username = "";
+    u.password = "";
+    u.hash = "";
     return u.href;
   }
   return normalizeDomain(s);
@@ -21805,7 +21808,15 @@ async function waybackSnapshots({ url, fetchImpl, limit = 50, ...net }) {
     archive_url: `https://web.archive.org/web/${timestamp}/${original}`
   }));
   const stamps = snapshots.map((s) => s.timestamp).sort();
-  return { url: target, count: snapshots.length, first: stamps[0] ?? null, last: stamps.at(-1) ?? null, snapshots, raw };
+  return {
+    url: target,
+    count: snapshots.length,
+    truncated: snapshots.length >= n,
+    first: stamps[0] ?? null,
+    last: stamps.at(-1) ?? null,
+    snapshots,
+    raw
+  };
 }
 
 // server/report.mjs
@@ -21971,7 +21982,7 @@ lookupTool(
       result,
       source: `https://web.archive.org/cdx/search/cdx?url=${encodeURIComponent(result.url)}`,
       kind: "wayback",
-      summary: `wayback: ${result.count} snapshots of ${result.url}${result.count ? ` (${result.first}\u2013${result.last})` : ""}`
+      summary: result.truncated ? `wayback: first ${result.count} captures of ${result.url} (${result.first}\u2013${result.last}); later captures not fetched` : `wayback: ${result.count} snapshots of ${result.url}${result.count ? ` (${result.first}\u2013${result.last})` : ""}`
     };
   }
 );

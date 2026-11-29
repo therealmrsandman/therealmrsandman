@@ -69,7 +69,8 @@ export async function certSearch({ domain, fetchImpl, cap = 500, ...net }) {
   for (const row of data) {
     for (const n of String(row?.name_value ?? "").split("\n")) {
       const name = n.trim().toLowerCase();
-      if (name) names.add(name);
+      // Certificates can list email identities; those are people, not hosts.
+      if (name && !name.includes("@")) names.add(name);
     }
     if (row?.not_before) dates.push(String(row.not_before));
   }
@@ -97,6 +98,9 @@ function waybackTarget(input) {
     }
     if (u.protocol !== "http:" && u.protocol !== "https:") throw new Error(`invalid url: ${input}`);
     normalizeDomain(u.hostname);
+    u.username = "";
+    u.password = "";
+    u.hash = "";
     return u.href;
   }
   return normalizeDomain(s);
@@ -125,5 +129,14 @@ export async function waybackSnapshots({ url, fetchImpl, limit = 50, ...net }) {
     archive_url: `https://web.archive.org/web/${timestamp}/${original}`,
   }));
   const stamps = snapshots.map((s) => s.timestamp).sort();
-  return { url: target, count: snapshots.length, first: stamps[0] ?? null, last: stamps.at(-1) ?? null, snapshots, raw };
+  // CDX returns oldest first; hitting the limit means later captures were not fetched.
+  return {
+    url: target,
+    count: snapshots.length,
+    truncated: snapshots.length >= n,
+    first: stamps[0] ?? null,
+    last: stamps.at(-1) ?? null,
+    snapshots,
+    raw,
+  };
 }

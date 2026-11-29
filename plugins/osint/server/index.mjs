@@ -125,7 +125,9 @@ lookupTool(
       result,
       source: `https://web.archive.org/cdx/search/cdx?url=${encodeURIComponent(result.url)}`,
       kind: "wayback",
-      summary: `wayback: ${result.count} snapshots of ${result.url}${result.count ? ` (${result.first}–${result.last})` : ""}`,
+      summary: result.truncated
+        ? `wayback: first ${result.count} captures of ${result.url} (${result.first}–${result.last}); later captures not fetched`
+        : `wayback: ${result.count} snapshots of ${result.url}${result.count ? ` (${result.first}–${result.last})` : ""}`,
     };
   }
 );

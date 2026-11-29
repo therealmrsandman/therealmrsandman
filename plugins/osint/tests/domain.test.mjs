@@ -155,3 +155,32 @@ test("certSearch gives crt.sh a longer default timeout", async () => {
   const { CRTSH_TIMEOUT_MS } = await import("../server/domain.mjs");
   assert.equal(CRTSH_TIMEOUT_MS, 45000);
 });
+
+test("waybackSnapshots flags a limit-capped result as truncated", async () => {
+  const { waybackSnapshots } = await import("../server/domain.mjs");
+  const body = await fixture("cdx-example.json");
+  const capped = await waybackSnapshots({ url: "example.com", limit: 3, minGapMs: 0, fetchImpl: respond(body) });
+  assert.equal(capped.truncated, true);
+  const full = await waybackSnapshots({ url: "example.com", limit: 50, minGapMs: 0, fetchImpl: respond(body) });
+  assert.equal(full.truncated, false);
+});
+
+test("certSearch drops email identities from names", async () => {
+  const { certSearch } = await import("../server/domain.mjs");
+  const body = JSON.stringify([{ name_value: "person@sub.example.com\nsub.example.com", not_before: "2025-01-01T00:00:00" }]);
+  const r = await certSearch({ domain: "example.com", minGapMs: 0, fetchImpl: respond(body) });
+  assert.deepEqual(r.names, ["sub.example.com"]);
+});
+
+test("waybackSnapshots strips credentials and fragment from URLs", async () => {
+  const { waybackSnapshots } = await import("../server/domain.mjs");
+  let url;
+  const r = await waybackSnapshots({
+    url: "https://user:secret@example.com/a#frag",
+    minGapMs: 0,
+    fetchImpl: async (u) => ((url = u), new Response("[]")),
+  });
+  assert.equal(new URL(url).searchParams.get("url"), "https://example.com/a");
+  assert.equal(r.url, "https://example.com/a");
+  assert.doesNotMatch(url, /secret/);
+});
