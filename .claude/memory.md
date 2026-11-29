@@ -17,7 +17,6 @@
 - Squash merges leave merged branches non-ancestors of main -> stale-branch cleanup must check PR state, not git ancestry alone (2026-11-27)
 - Another session recreated a branch the user had deleted (intelligent-sagan, pushed "branch kept") -> never push to a branch after its PR merged or the user deleted it; restart from main on a new branch instead (2026-11-27)
 - Tags push 403 from cloud sessions too (only the session branch is allowed) -> tag-plugins workflow tags releases on merge instead (2026-11-29)
-- Codex review bot fails every PR on usage limits: not a finding, nothing to fix (2026-11-29)
 ## state
 - Plugins: token-meter 0.1.0 and token-efficiency-routing 2.0.1, tagged <name>--v<version> by .github/workflows/tag-plugins.yml. osint removed in #53 (2026-11-29).
 - Guards: tools/check_plugins.py (plugin-metadata CI job and .githooks/pre-commit) keeps plugin.json, marketplace.json, README, tests.yml and the pinned types copy in sync (2026-11-29).

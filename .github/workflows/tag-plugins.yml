@@ -26,6 +26,8 @@ jobs:
           fetch-tags: true
           fetch-depth: 0
       - name: Tag new plugin versions
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -43,4 +45,10 @@ jobs:
             git tag -a "$tag" -m "$name $version"
             git push origin "refs/tags/$tag"
             echo "Created $tag"
+            # GitHub release for the new tag, with notes generated from the merged PRs.
+            if gh release view "$tag" >/dev/null 2>&1; then
+              echo "Release $tag already exists"
+            else
+              gh release create "$tag" --verify-tag --title "$name $version" --generate-notes
+            fi
           done
