@@ -46,6 +46,13 @@ any item above is missing or a `plugin.json` description differs from
 `marketplace.json`. The README table may word things more briefly, so it only
 checks that each plugin has a row.
 
+To run the same check before every local commit, enable the repo's hook once
+per clone:
+
+```bash
+git config core.hooksPath .githooks
+```
+
 - token-meter: `cd plugins/token-meter && claude plugin test .`
 - token-efficiency-routing: `cd plugins/token-efficiency-routing && python3 -m py_compile scripts/*.py tests/*.py && python3 -B tests/test_hooks.py`
 - osint: `cd plugins/osint && npm ci && npm test && npm run build && git diff --exit-code dist/`

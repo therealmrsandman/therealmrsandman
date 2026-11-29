@@ -1,0 +1,14 @@
+#!/bin/sh
+# Block commits that leave plugin metadata out of sync.
+# Enable once per clone:  git config core.hooksPath .githooks
+# Skip once (not recommended):  git commit --no-verify
+
+# Only check when the commit touches files the check reads.
+git diff --cached --name-only | grep -qE '^(plugins/|\.claude-plugin/|README\.md$|\.github/workflows/tests\.yml$)' || exit 0
+
+root=$(git rev-parse --show-toplevel)
+python3 "$root/tools/check_plugins.py" || {
+  echo
+  echo "Commit blocked: fix the items above, or see .claude/skills/plugin-checklist/SKILL.md."
+  exit 1
+}
