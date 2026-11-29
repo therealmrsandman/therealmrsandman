@@ -1,7 +1,8 @@
 {
   "permissions": {
     "allow": [
-      "mcp__github__pull_request_read"
+      "mcp__github__pull_request_read",
+      "Bash(claude plugin validate *)"
     ]
   },
   "hooks": {

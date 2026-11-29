@@ -41,7 +41,11 @@ python3 tools/check_plugins.py
 claude plugin validate plugins/<name>
 ```
 
-- token-meter: `cd plugins/token-meter && claude plugin test .`
+- token-meter: `cd plugins/token-meter && claude plugin test .`, then from the root
+  `npx -y -p typescript@5.6.3 tsc -p tools/tsconfig.token-meter.json`. That
+  type check uses `tools/types/claude-code.d.ts`, a copy of the API types
+  written by Claude Code 2.1.332. When you bump the CLI pin in `tests.yml`,
+  refresh it from the plugin-authoring skill's `types/claude-code.d.ts`.
 - token-efficiency-routing: `cd plugins/token-efficiency-routing && python3 -m py_compile scripts/*.py tests/*.py && python3 -B tests/test_hooks.py`
 - osint: `cd plugins/osint && npm ci && npm test && npm run build && git diff --exit-code dist/`
   (the committed `dist/` bundle must be rebuilt whenever `server/` changes)

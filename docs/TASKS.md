@@ -3,6 +3,7 @@
 ## Active
 
 ## Waiting On
+- [ ] **Push plugin version tags** - the cloud session can't push tags; run `claude plugin tag plugins/<name> --push` for each plugin from a local clone of main
 
 ## Someday
 - [ ] **OSINT: test wayback_snapshots live** - web.archive.org is unreachable from the cloud container; try it from a machine that can reach it

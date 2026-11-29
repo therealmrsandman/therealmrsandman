@@ -1,0 +1,4 @@
+{
+  "extends": "../plugins/token-meter/tsconfig.json",
+  "include": ["types/claude-code.d.ts", "../plugins/token-meter/hooks", "../plugins/token-meter/types"]
+}
