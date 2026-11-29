@@ -84,3 +84,23 @@ test("fetchText enforces maxBytes while reading", async () => {
   const t = await fetchText("https://small.test/", { minGapMs: 0, maxBytes: 10, truncate: true, fetchImpl: async () => new Response("0123456789abcdef") });
   assert.equal(t, "0123456789");
 });
+
+test("rate gap also applies to the host a redirect lands on", async () => {
+  const starts = [];
+  const fetchImpl = async (u, init) => {
+    starts.push([new URL(u).host, Date.now()]);
+    if (u === "https://hop-a.test/") return new Response("", { status: 302, headers: { location: "https://hop-b.test/x" } });
+    return new Response("ok");
+  };
+  await fetchText("https://hop-b.test/warm", { minGapMs: 200, fetchImpl });
+  const body = await fetchText("https://hop-a.test/", { minGapMs: 200, fetchImpl });
+  assert.equal(body, "ok");
+  const b = starts.filter(([h]) => h === "hop-b.test").map(([, t]) => t);
+  assert.equal(b.length, 2);
+  assert.ok(b[1] - b[0] >= 190, `gap ${b[1] - b[0]}`);
+});
+
+test("redirect loops stop after 5 hops", async () => {
+  const fetchImpl = async () => new Response("", { status: 302, headers: { location: "https://loop.test/" } });
+  await assert.rejects(fetchText("https://loop.test/", { minGapMs: 0, fetchImpl }), /too many redirects/);
+});

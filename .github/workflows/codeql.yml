@@ -73,6 +73,11 @@ jobs:
       with:
         languages: ${{ matrix.language }}
         build-mode: ${{ matrix.build-mode }}
+        # plugins/osint/dist is an esbuild bundle generated from plugins/osint/server
+        # (scanned as source); scanning it only re-reports vendored dependency code.
+        config: |
+          paths-ignore:
+            - plugins/osint/dist
         # If you wish to specify custom queries, you can do so here or in a config file.
         # By default, queries listed here will override any specified in a config file.
         # Prefix the list here with "+" to use these queries and those in the config file.

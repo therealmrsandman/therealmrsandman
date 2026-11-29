@@ -21697,7 +21697,7 @@ async function readCapped(res, maxBytes, truncate) {
   }
   return Buffer.concat(chunks).toString("utf8");
 }
-async function fetchText(url, { fetchImpl = fetch, timeoutMs = 15e3, minGapMs = 1e3, label, headers = {}, onResponse, redirect = "follow", maxBytes = DEFAULT_MAX_BYTES, truncate = false } = {}) {
+async function fetchOnce(url, { fetchImpl = fetch, timeoutMs = 15e3, minGapMs = 1e3, label, headers = {}, onResponse, redirect = "follow", maxBytes = DEFAULT_MAX_BYTES, truncate = false } = {}) {
   const host = new URL(url).host;
   const name = label ?? host;
   const wait = reserveSlot(host, minGapMs);
@@ -21733,6 +21733,29 @@ async function fetchText(url, { fetchImpl = fetch, timeoutMs = 15e3, minGapMs = 
   } finally {
     clearTimeout(timer);
   }
+}
+var MAX_REDIRECTS = 5;
+async function fetchText(url, opts = {}) {
+  if ((opts.redirect ?? "follow") !== "follow") return fetchOnce(url, opts);
+  let current = url;
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+    let location = null;
+    const userOnResponse = opts.onResponse;
+    try {
+      return await fetchOnce(current, {
+        ...opts,
+        redirect: "manual",
+        onResponse: (res) => {
+          if (res.status >= 300 && res.status < 400 && res.headers.get("location")) location = res.headers.get("location");
+          else userOnResponse?.(res);
+        }
+      });
+    } catch (e) {
+      if (!location) throw e;
+      current = new URL(location, current).href;
+    }
+  }
+  throw new Error(`${opts.label ?? new URL(url).host} unavailable (too many redirects)`);
 }
 async function fetchJson(url, opts = {}) {
   const raw = await fetchText(url, opts);
