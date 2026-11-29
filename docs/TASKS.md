@@ -6,7 +6,6 @@
 
 ## Someday
 - [ ] **OSINT: test wayback_snapshots live** - web.archive.org is unreachable from the cloud container; try it from a machine that can reach it
-- [ ] **Superpowers diagnosis report** - parked 2026-11-28; workspace /root/.superpowers/diagnosing-superpowers/4bcb0feb-9293-5326-bb0a-da70bf496648/ (needs your problem summary before any issue or comment)
 
 ## Done
 - [x] ~~OSINT plugin merged (PR #39); leftovers: rate gap per redirect hop, test temp dirs cleaned~~ (2026-11-29)
