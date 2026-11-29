@@ -24,6 +24,6 @@ Unmerged branches with no PR are kept. The check uses PR state because a squash 
 CodeQL analysis for `actions`, `javascript-typescript` and `python`.
 
 ## tag-plugins.yml (pushes to main that change a plugin.json, or by hand)
-For each `plugins/*/.claude-plugin/plugin.json`, creates and pushes a `<name>--v<version>` tag (the `claude plugin tag` format) unless it already exists, then creates a GitHub release for that tag with generated notes. It fails if a version isn't semver.
+For each `plugins/*/.claude-plugin/plugin.json`, creates and pushes a `<name>--v<version>` tag (the `claude plugin tag` format) unless it already exists, and creates a GitHub release with generated notes for each tag that has none (run it by hand to backfill). It fails if a version isn't semver.
 
 Related: [[token-meter]], [[token-efficiency-routing]].
