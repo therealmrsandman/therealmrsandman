@@ -1,8 +1,9 @@
 name: tag-plugins
 
-# Creates a <name>--v<version> tag (the `claude plugin tag` format) for each
-# plugin whose plugin.json version has no tag yet, and a GitHub release for
-# each tag that has none.
+# For each plugin whose plugin.json version has no tag yet, creates a
+# <name>--v<version> tag (the `claude plugin tag` format) and a GitHub release
+# for it, with notes listing the plugin's commits since its previous tag.
+# Run by hand with a tag name to create the release for an older tag.
 on:
   push:
     branches: [main]
@@ -10,6 +11,11 @@ on:
       - "plugins/*/.claude-plugin/plugin.json"
       - ".github/workflows/tag-plugins.yml"
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing <name>--v<version> tag to release (blank: tag new plugin versions)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -21,17 +27,47 @@ concurrency:
 jobs:
   tag:
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG_INPUT: ${{ inputs.tag }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-tags: true
           fetch-depth: 0
-      - name: Tag new plugin versions
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Tag and release plugin versions
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Creates the release for one tag, unless it exists. Its notes are the
+          # plugin's commits since the previous tag of that plugin, or all of its
+          # history for the first tag.
+          release_for() {
+            local tag=$1 name=${1%%--v*} version=${1#*--v} prev range notes
+            prev=$(git describe --tags --abbrev=0 --match "${name}--v*" "${tag}^" 2>/dev/null || true)
+            range="$tag"
+            if [ -n "$prev" ]; then range="$prev..$tag"; fi
+            notes=$(mktemp)
+            git log --no-merges --format='- %s' "$range" -- "plugins/$name" > "$notes"
+            if [ ! -s "$notes" ]; then echo "No changes to plugins/$name recorded." > "$notes"; fi
+            if gh release view "$tag" >/dev/null 2>&1; then
+              echo "Release $tag already exists"
+            else
+              gh release create "$tag" --verify-tag --title "$name $version" --notes-file "$notes"
+              echo "Released $tag"
+            fi
+            rm -f "$notes"
+          }
+
+          if [ -n "$TAG_INPUT" ]; then
+            if ! git rev-parse -q --verify "refs/tags/$TAG_INPUT" >/dev/null; then
+              echo "::error::tag $TAG_INPUT does not exist"; exit 1
+            fi
+            release_for "$TAG_INPUT"
+            exit 0
+          fi
+
           for manifest in plugins/*/.claude-plugin/plugin.json; do
             name=$(jq -r .name "$manifest")
             version=$(jq -r .version "$manifest")
@@ -46,11 +82,5 @@ jobs:
               git push origin "refs/tags/$tag"
               echo "Created $tag"
             fi
-            # Every tag gets a GitHub release with generated notes. Running the workflow
-            # by hand backfills releases for tags that were created before this step.
-            if gh release view "$tag" >/dev/null 2>&1; then
-              echo "Release $tag already exists"
-            else
-              gh release create "$tag" --verify-tag --title "$name $version" --generate-notes
-            fi
+            release_for "$tag"
           done
