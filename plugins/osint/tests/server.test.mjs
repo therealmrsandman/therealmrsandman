@@ -1,0 +1,64 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, access } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+
+const serverPath = join(dirname(fileURLToPath(import.meta.url)), "..", "server", "index.mjs");
+
+async function connect() {
+  const tmp = await mkdtemp(join(tmpdir(), "osint-"));
+  const client = new Client({ name: "test", version: "0" });
+  await client.connect(
+    new StdioClientTransport({ command: process.execPath, args: [serverPath], env: { ...process.env, OSINT_ROOT: tmp } })
+  );
+  return { client, tmp };
+}
+const parse = (r) => JSON.parse(r.content[0].text);
+
+test("lists the three tools", async () => {
+  const { client } = await connect();
+  try {
+    const names = (await client.listTools()).tools.map((t) => t.name).sort();
+    assert.deepEqual(names, ["evidence_list", "evidence_save", "report_build"]);
+  } finally {
+    await client.close();
+  }
+});
+
+test("save then report round-trip", async () => {
+  const { client, tmp } = await connect();
+  try {
+    const saved = await client.callTool({
+      name: "evidence_save",
+      arguments: { case: "t1", source: "https://example.com", kind: "page", summary: "home", content: "hi" },
+    });
+    assert.ok(!saved.isError);
+    const { id } = parse(saved);
+    const rep = await client.callTool({
+      name: "report_build",
+      arguments: { case: "t1", title: "T", findings: [{ text: "x", evidence: [id] }], covered: ["web"] },
+    });
+    assert.ok(!rep.isError, rep.content?.[0]?.text);
+    await access(join(tmp, "osint-cases", "t1", "report.md"));
+  } finally {
+    await client.close();
+  }
+});
+
+test("bad case name returns isError", async () => {
+  const { client } = await connect();
+  try {
+    const r = await client.callTool({
+      name: "evidence_save",
+      arguments: { case: "../x", source: "s", kind: "k", summary: "s", content: "c" },
+    });
+    assert.equal(r.isError, true);
+    assert.match(r.content[0].text, /invalid case name/);
+  } finally {
+    await client.close();
+  }
+});
