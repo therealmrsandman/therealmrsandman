@@ -1,0 +1,64 @@
+// The only way out to the network: fixed User-Agent, timeout, per-host spacing.
+export const USER_AGENT = "osint-plugin/0.1 (+https://github.com/therealmrsandman/therealmrsandman)";
+
+const DOMAIN_RE = /^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{1,62}$/;
+const lastStart = new Map();
+
+export function normalizeDomain(input) {
+  const d = String(input ?? "").trim().toLowerCase().replace(/\.$/, "");
+  if (!DOMAIN_RE.test(d)) throw new Error(`invalid domain: ${input}`);
+  return d;
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Reserve the next start slot for this host synchronously, so concurrent calls queue up.
+function reserveSlot(host, minGapMs) {
+  const now = Date.now();
+  const start = Math.max(now, (lastStart.get(host) ?? -Infinity) + minGapMs);
+  lastStart.set(host, start);
+  return start - now;
+}
+
+export async function fetchText(url, { fetchImpl = fetch, timeoutMs = 15000, minGapMs = 1000, label } = {}) {
+  const host = new URL(url).host;
+  const name = label ?? host;
+  const wait = reserveSlot(host, minGapMs);
+  if (wait > 0) await sleep(wait);
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(new DOMException("timeout", "TimeoutError")), timeoutMs);
+  const timedOut = (e) => ctl.signal.aborted || e?.name === "TimeoutError" || e?.name === "AbortError";
+  try {
+    let res;
+    try {
+      res = await fetchImpl(url, {
+        headers: { "user-agent": USER_AGENT, accept: "application/json, text/plain, */*" },
+        signal: ctl.signal,
+        redirect: "follow",
+      });
+    } catch (e) {
+      if (timedOut(e)) throw new Error(`timeout fetching ${host}`);
+      throw new Error(`${name} unreachable: ${e?.message ?? e}`);
+    }
+    if (!res.ok) throw new Error(`${name} unavailable (HTTP ${res.status})`);
+    try {
+      return await res.text();
+    } catch (e) {
+      if (timedOut(e)) throw new Error(`timeout fetching ${host}`);
+      throw e;
+    }
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function fetchJson(url, opts = {}) {
+  const raw = await fetchText(url, opts);
+  const name = opts.label ?? new URL(url).host;
+  try {
+    if (!raw.trim()) throw new Error("empty");
+    return { data: JSON.parse(raw), raw };
+  } catch {
+    throw new Error(`${name} returned non-JSON`);
+  }
+}
