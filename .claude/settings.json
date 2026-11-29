@@ -1,4 +1,9 @@
 {
+  "permissions": {
+    "allow": [
+      "mcp__github__pull_request_read"
+    ]
+  },
   "env": {
     "CLAUDE_CODE_SUBAGENT_MODEL": "haiku"
   },
