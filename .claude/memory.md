@@ -3,7 +3,6 @@
 ## lessons
 - plugins/token-efficiency-routing/tests/test_hooks.py is a script that calls sys.exit at import: pytest gives INTERNALERROR; run with python3 tests/test_hooks.py (2026-11-26)
 - Synthetic 20-item test too easy to separate models; use harder, ambiguous items and more reps before ranking (2026-11-26)
-- Session 4bcb0feb: 116 main calls all on opus, avg context 142k, 15.8M cache-read tokens; only 1 subagent (opus, explicit model). Delegate to haiku/sonnet.
 - .claude/token-efficiency-stats.json(.lock) are plugin runtime files: gitignored, never commit.
 - gh api search/issues needs "is:issue" in q (else HTTP 422) -> include it first try (2026-11-26)
 - Synced plugins disable as "<name>@synced": false in enabledPlugins; claude-code-guide lookup cost 125k tokens -> reuse this, no re-lookup (2026-11-26)
