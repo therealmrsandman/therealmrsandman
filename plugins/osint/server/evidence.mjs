@@ -1,0 +1,61 @@
+// Case evidence store: <root>/osint-cases/<case>/evidence.jsonl + artifacts/<id>.<ext>
+import { mkdir, writeFile, appendFile, readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { join } from "node:path";
+
+const CASE_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
+const EXT_RE = /^[a-z0-9]{1,8}$/;
+const locks = new Map();
+
+export function assertCaseName(name) {
+  if (typeof name !== "string" || !CASE_RE.test(name)) throw new Error(`invalid case name: ${name}`);
+}
+
+export function caseDir(root, caseName) {
+  assertCaseName(caseName);
+  return join(root, "osint-cases", caseName);
+}
+
+async function readLines(file) {
+  try {
+    return (await readFile(file, "utf8")).split("\n").filter(Boolean);
+  } catch (e) {
+    if (e.code === "ENOENT") return [];
+    throw e;
+  }
+}
+
+export async function listEvidence({ root, caseName }) {
+  return (await readLines(join(caseDir(root, caseName), "evidence.jsonl"))).map((l) => JSON.parse(l));
+}
+
+export async function saveEvidence({ root, caseName, source, kind, summary, content, ext = "txt" }) {
+  const dir = caseDir(root, caseName);
+  if (!source || !summary) throw new Error("source and summary are required");
+  if (!EXT_RE.test(ext)) throw new Error(`invalid ext: ${ext}`);
+  const buf = Buffer.isBuffer(content) ? content : Buffer.from(String(content ?? ""), "utf8");
+
+  const prev = locks.get(dir) ?? Promise.resolve();
+  const run = prev.catch(() => {}).then(async () => {
+    await mkdir(join(dir, "artifacts"), { recursive: true });
+    const log = join(dir, "evidence.jsonl");
+    const id = "e" + String((await readLines(log)).length + 1).padStart(4, "0");
+    const path = `artifacts/${id}.${ext}`;
+    await writeFile(join(dir, path), buf);
+    const ev = {
+      id,
+      case: caseName,
+      source,
+      kind,
+      summary,
+      sha256: createHash("sha256").update(buf).digest("hex"),
+      path,
+      bytes: buf.length,
+      fetched_at: new Date().toISOString(),
+    };
+    await appendFile(log, JSON.stringify(ev) + "\n");
+    return ev;
+  });
+  locks.set(dir, run);
+  return run;
+}
