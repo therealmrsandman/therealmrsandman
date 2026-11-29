@@ -49,7 +49,7 @@ async function readCapped(res, maxBytes, truncate) {
   return Buffer.concat(chunks).toString("utf8");
 }
 
-export async function fetchText(
+async function fetchOnce(
   url,
   { fetchImpl = fetch, timeoutMs = 15000, minGapMs = 1000, label, headers = {}, onResponse, redirect = "follow", maxBytes = DEFAULT_MAX_BYTES, truncate = false } = {}
 ) {
@@ -88,6 +88,33 @@ export async function fetchText(
   } finally {
     clearTimeout(timer);
   }
+}
+
+const MAX_REDIRECTS = 5;
+
+// redirect "follow" is done here hop by hop, so every host a redirect lands on gets the same
+// per-host gap and timeout as the first; "manual" and "error" are passed through to fetch.
+export async function fetchText(url, opts = {}) {
+  if ((opts.redirect ?? "follow") !== "follow") return fetchOnce(url, opts);
+  let current = url;
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+    let location = null;
+    const userOnResponse = opts.onResponse;
+    try {
+      return await fetchOnce(current, {
+        ...opts,
+        redirect: "manual",
+        onResponse: (res) => {
+          if (res.status >= 300 && res.status < 400 && res.headers.get("location")) location = res.headers.get("location");
+          else userOnResponse?.(res);
+        },
+      });
+    } catch (e) {
+      if (!location) throw e;
+      current = new URL(location, current).href;
+    }
+  }
+  throw new Error(`${opts.label ?? new URL(url).host} unavailable (too many redirects)`);
 }
 
 export async function fetchJson(url, opts = {}) {
