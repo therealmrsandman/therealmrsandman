@@ -34,6 +34,10 @@ every place that describes the plugin agrees. Work through the list that applies
 Run what CI runs for the plugins you touched:
 
 ```bash
+python3 tools/check_plugins.py
+```
+
+```bash
 claude plugin validate plugins/<name>
 ```
 
@@ -41,5 +45,18 @@ claude plugin validate plugins/<name>
 - token-efficiency-routing: `cd plugins/token-efficiency-routing && python3 -m py_compile scripts/*.py tests/*.py && python3 -B tests/test_hooks.py`
 - osint: `cd plugins/osint && npm ci && npm test && npm run build && git diff --exit-code dist/`
   (the committed `dist/` bundle must be rebuilt whenever `server/` changes)
+
+`tools/check_plugins.py` (the `plugin-metadata` CI job) fails the build when
+any item above is missing or a `plugin.json` description differs from
+`marketplace.json`. The README table may word things more briefly, so it only
+checks that each plugin has a row.
+
+`.githooks/pre-commit` runs the same check before every local commit. A
+SessionStart hook in `.claude/settings.json` enables it whenever Claude Code
+opens the repo; outside Claude Code, enable it once per clone:
+
+```bash
+git config core.hooksPath .githooks
+```
 
 Report any step you could not run, and why.

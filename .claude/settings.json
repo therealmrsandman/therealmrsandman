@@ -4,6 +4,18 @@
       "mcp__github__pull_request_read"
     ]
   },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "git config core.hooksPath .githooks 2>/dev/null || true"
+          }
+        ]
+      }
+    ]
+  },
   "env": {
     "CLAUDE_CODE_SUBAGENT_MODEL": "haiku"
   },
