@@ -9,11 +9,11 @@ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 
 const serverPath = join(dirname(fileURLToPath(import.meta.url)), "..", "server", "index.mjs");
 
-async function connect() {
+async function connect(extraEnv = {}) {
   const tmp = await mkdtemp(join(tmpdir(), "osint-"));
   const client = new Client({ name: "test", version: "0" });
   await client.connect(
-    new StdioClientTransport({ command: process.execPath, args: [serverPath], env: { ...process.env, OSINT_ROOT: tmp } })
+    new StdioClientTransport({ command: process.execPath, args: [serverPath], env: { ...process.env, OSINT_ROOT: tmp, ...extraEnv } })
   );
   return { client, tmp };
 }
@@ -29,6 +29,7 @@ test("lists the tools", async () => {
       "evidence_list",
       "evidence_save",
       "geocode",
+      "github_code_search",
       "map_capture",
       "page_capture",
       "rdap_lookup",
@@ -106,6 +107,22 @@ test("capture tools reject private targets without a browser", async () => {
     assert.equal(g.isError, true);
     assert.match(g.content[0].text, /invalid query/);
     const list = await client.callTool({ name: "evidence_list", arguments: { case: "t3" } });
+    assert.deepEqual(JSON.parse(list.content[0].text), []);
+  } finally {
+    await client.close();
+  }
+});
+
+test("exposure tool refuses without owner confirmation, and needs a token", async () => {
+  const { client } = await connect({ GITHUB_TOKEN: "", GH_TOKEN: "" });
+  try {
+    const a = await client.callTool({ name: "github_code_search", arguments: { case: "t4", target: "example.com", owner_confirmed: false } });
+    assert.equal(a.isError, true);
+    assert.match(a.content[0].text, /only runs on targets you own/);
+    const b = await client.callTool({ name: "github_code_search", arguments: { case: "t4", target: "example.com", owner_confirmed: true } });
+    assert.equal(b.isError, true);
+    assert.match(b.content[0].text, /needs a GitHub token/);
+    const list = await client.callTool({ name: "evidence_list", arguments: { case: "t4" } });
     assert.deepEqual(JSON.parse(list.content[0].text), []);
   } finally {
     await client.close();

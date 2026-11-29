@@ -20,7 +20,7 @@ function reserveSlot(host, minGapMs) {
   return start - now;
 }
 
-export async function fetchText(url, { fetchImpl = fetch, timeoutMs = 15000, minGapMs = 1000, label } = {}) {
+export async function fetchText(url, { fetchImpl = fetch, timeoutMs = 15000, minGapMs = 1000, label, headers = {}, onResponse } = {}) {
   const host = new URL(url).host;
   const name = label ?? host;
   const wait = reserveSlot(host, minGapMs);
@@ -32,7 +32,7 @@ export async function fetchText(url, { fetchImpl = fetch, timeoutMs = 15000, min
     let res;
     try {
       res = await fetchImpl(url, {
-        headers: { "user-agent": USER_AGENT, accept: "application/json, text/plain, */*" },
+        headers: { "user-agent": USER_AGENT, accept: "application/json, text/plain, */*", ...headers },
         signal: ctl.signal,
         redirect: "follow",
       });
@@ -40,6 +40,7 @@ export async function fetchText(url, { fetchImpl = fetch, timeoutMs = 15000, min
       if (timedOut(e)) throw new Error(`timeout fetching ${host}`);
       throw new Error(`${name} unreachable: ${e?.message ?? e}`);
     }
+    if (onResponse) onResponse(res);
     if (!res.ok) throw new Error(`${name} unavailable (HTTP ${res.status})`);
     try {
       return await res.text();

@@ -8,6 +8,7 @@ import { dnsLookup, rdapLookup, certSearch, waybackSnapshots } from "./domain.mj
 import { buildReport } from "./report.mjs";
 import { capturePage } from "./capture.mjs";
 import { geocode } from "./places.mjs";
+import { codeSearch, normalizeTarget } from "./exposure.mjs";
 
 const root = () => process.env.OSINT_ROOT || process.cwd();
 const caseArg = z.string().describe("Case name: lowercase letters, digits, hyphens (e.g. acme-domains)");
@@ -188,6 +189,37 @@ captureTool(
   "map_capture",
   "map",
   "Capture a public map or GIS viewer URL (1600x1000 viewport, waits for tiles): text, HTML and screenshot, saved as evidence. Same refusals as page_capture. Needs Playwright."
+);
+
+server.registerTool(
+  "github_code_search",
+  {
+    description:
+      "Own-exposure check: where a domain or email the user OWNS appears in public GitHub code. Returns repo, path and link only, never file contents. Requires owner_confirmed=true and GITHUB_TOKEN. Saves the reduced result as evidence.",
+    inputSchema: {
+      case: caseArg,
+      target: z.string().describe("Domain or email address the user owns"),
+      owner_confirmed: z.boolean().describe("true only after the user confirmed they own this target"),
+      per_page: z.number().int().min(1).max(50).optional(),
+    },
+  },
+  wrap(async ({ case: caseName, target, owner_confirmed, per_page }) => {
+    assertCaseName(caseName);
+    if (owner_confirmed !== true)
+      throw new Error(`github_code_search only runs on targets you own: set owner_confirmed after confirming the user owns ${target}`);
+    const t = normalizeTarget(target);
+    const result = await codeSearch({ target: t.target, token: process.env.GITHUB_TOKEN || process.env.GH_TOKEN, perPage: per_page });
+    const ev = await saveEvidence({
+      root: root(),
+      caseName,
+      source: `https://github.com/search?type=code&q=${encodeURIComponent(`"${t.target}"`)}`,
+      kind: "exposure",
+      summary: `github: ${result.total_count} code matches for the stated ${t.type}`,
+      content: JSON.stringify(result, null, 2),
+      ext: "json",
+    });
+    return { ...result, evidence_id: ev.id };
+  })
 );
 
 await server.connect(new StdioServerTransport());

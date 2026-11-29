@@ -56,6 +56,13 @@ Lookup tools save their own evidence and return `evidence_id`; do not call `evid
 2. `map_capture` a public map or GIS viewer URL for those coordinates, e.g. `https://www.openstreetmap.org/#map=17/<lat>/<lon>`.
 3. Cite both; keep the OpenStreetMap attribution in the report.
 
+## Recipe: own exposure
+
+1. Ask the user to confirm they own the domain or email. No confirmation, no search.
+2. `github_code_search` with `owner_confirmed: true`.
+3. Report locations only (repo, path, link). Never open or quote the matched files in the report.
+4. If a match may hold a credential, tell the user to rotate it. If `incomplete` or `truncated` is true, say so under `uncertain`.
+
 ## Report contract
 
 - Every finding cites at least one evidence id; a claim without evidence is not a finding: put it under `uncertain`.
@@ -63,6 +70,4 @@ Lookup tools save their own evidence and return `evidence_id`; do not call `evid
 
 ## Tools
 
-Available now: `evidence_save`, `evidence_list`, `report_build`, `dns_lookup`, `rdap_lookup`, `cert_search`, `wayback_snapshots`, `page_capture`, `map_capture`, `geocode`. The capture tools need Playwright; if one reports it missing, tell the user the install command it gives.
-
-Not available yet (later phase): the own-exposure code search. Until they ship, fetch public sources with the tools you have and save what you read with `evidence_save`.
+Available now: `evidence_save`, `evidence_list`, `report_build`, `dns_lookup`, `rdap_lookup`, `cert_search`, `wayback_snapshots`, `page_capture`, `map_capture`, `geocode`, `github_code_search`. The capture tools need Playwright; if one reports it missing, tell the user the install command it gives. `github_code_search` needs `GITHUB_TOKEN`. Until they ship, fetch public sources with the tools you have and save what you read with `evidence_save`.

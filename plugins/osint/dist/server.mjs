@@ -21647,7 +21647,7 @@ function reserveSlot(host, minGapMs) {
   lastStart.set(host, start);
   return start - now;
 }
-async function fetchText(url, { fetchImpl = fetch, timeoutMs = 15e3, minGapMs = 1e3, label } = {}) {
+async function fetchText(url, { fetchImpl = fetch, timeoutMs = 15e3, minGapMs = 1e3, label, headers = {}, onResponse } = {}) {
   const host = new URL(url).host;
   const name = label ?? host;
   const wait = reserveSlot(host, minGapMs);
@@ -21659,7 +21659,7 @@ async function fetchText(url, { fetchImpl = fetch, timeoutMs = 15e3, minGapMs = 
     let res;
     try {
       res = await fetchImpl(url, {
-        headers: { "user-agent": USER_AGENT, accept: "application/json, text/plain, */*" },
+        headers: { "user-agent": USER_AGENT, accept: "application/json, text/plain, */*", ...headers },
         signal: ctl.signal,
         redirect: "follow"
       });
@@ -21667,6 +21667,7 @@ async function fetchText(url, { fetchImpl = fetch, timeoutMs = 15e3, minGapMs = 
       if (timedOut(e)) throw new Error(`timeout fetching ${host}`);
       throw new Error(`${name} unreachable: ${e?.message ?? e}`);
     }
+    if (onResponse) onResponse(res);
     if (!res.ok) throw new Error(`${name} unavailable (HTTP ${res.status})`);
     try {
       return await res.text();
@@ -22110,6 +22111,59 @@ async function geocode({ query, limit = 5, fetchImpl, ...net }) {
   return { query: q, count: results.length, results, attribution: OSM_ATTRIBUTION, raw };
 }
 
+// server/exposure.mjs
+var LOCAL_RE = /^[a-z0-9._%+-]{1,64}$/;
+function normalizeTarget(input) {
+  const s = String(input ?? "").trim().toLowerCase();
+  try {
+    const at = s.lastIndexOf("@");
+    if (at === -1) return { target: normalizeDomain(s), type: "domain" };
+    const local = s.slice(0, at);
+    if (!LOCAL_RE.test(local)) throw new Error();
+    return { target: `${local}@${normalizeDomain(s.slice(at + 1))}`, type: "email" };
+  } catch {
+    throw new Error(`invalid target: ${input}`);
+  }
+}
+async function codeSearch({ target, token, perPage = 30, fetchImpl, ...net }) {
+  const t = normalizeTarget(target);
+  if (!token) throw new Error("github_code_search needs a GitHub token: set GITHUB_TOKEN");
+  const n = Math.min(Math.max(1, Math.trunc(Number(perPage) || 30)), 50);
+  const q = new URLSearchParams({ q: `"${t.target}"`, per_page: String(n) });
+  let rateReset = null;
+  let data;
+  try {
+    ({ data } = await fetchJson(`https://api.github.com/search/code?${q}`, {
+      fetchImpl,
+      label: "GitHub code search",
+      minGapMs: 6e3,
+      ...net,
+      headers: {
+        accept: "application/vnd.github+json",
+        "x-github-api-version": "2022-11-28",
+        authorization: `Bearer ${token}`
+      },
+      onResponse: (res) => {
+        if ((res.status === 403 || res.status === 429) && res.headers.get("x-ratelimit-remaining") === "0") {
+          rateReset = Number(res.headers.get("x-ratelimit-reset"));
+        }
+      }
+    }));
+  } catch (e) {
+    if (rateReset) throw new Error(`GitHub rate limit reached; try again after ${new Date(rateReset * 1e3).toISOString()}`);
+    throw new Error(e.message.split(token).join("***"));
+  }
+  const items = (data.items ?? []).map((it) => ({
+    repository: it.repository?.full_name ?? null,
+    path: it.path,
+    html_url: it.html_url,
+    sha: it.sha,
+    score: it.score
+  }));
+  const total = Number(data.total_count ?? items.length);
+  return { type: t.type, total_count: total, incomplete: !!data.incomplete_results, truncated: total > items.length, items };
+}
+
 // server/index.mjs
 var root = () => process.env.OSINT_ROOT || process.cwd();
 var caseArg = external_exports.string().describe("Case name: lowercase letters, digits, hyphens (e.g. acme-domains)");
@@ -22269,5 +22323,34 @@ captureTool(
   "map_capture",
   "map",
   "Capture a public map or GIS viewer URL (1600x1000 viewport, waits for tiles): text, HTML and screenshot, saved as evidence. Same refusals as page_capture. Needs Playwright."
+);
+server.registerTool(
+  "github_code_search",
+  {
+    description: "Own-exposure check: where a domain or email the user OWNS appears in public GitHub code. Returns repo, path and link only, never file contents. Requires owner_confirmed=true and GITHUB_TOKEN. Saves the reduced result as evidence.",
+    inputSchema: {
+      case: caseArg,
+      target: external_exports.string().describe("Domain or email address the user owns"),
+      owner_confirmed: external_exports.boolean().describe("true only after the user confirmed they own this target"),
+      per_page: external_exports.number().int().min(1).max(50).optional()
+    }
+  },
+  wrap(async ({ case: caseName, target, owner_confirmed, per_page }) => {
+    assertCaseName(caseName);
+    if (owner_confirmed !== true)
+      throw new Error(`github_code_search only runs on targets you own: set owner_confirmed after confirming the user owns ${target}`);
+    const t = normalizeTarget(target);
+    const result = await codeSearch({ target: t.target, token: process.env.GITHUB_TOKEN || process.env.GH_TOKEN, perPage: per_page });
+    const ev = await saveEvidence({
+      root: root(),
+      caseName,
+      source: `https://github.com/search?type=code&q=${encodeURIComponent(`"${t.target}"`)}`,
+      kind: "exposure",
+      summary: `github: ${result.total_count} code matches for the stated ${t.type}`,
+      content: JSON.stringify(result, null, 2),
+      ext: "json"
+    });
+    return { ...result, evidence_id: ev.id };
+  })
 );
 await server.connect(new StdioServerTransport());
