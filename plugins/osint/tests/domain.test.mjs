@@ -150,3 +150,8 @@ test("waybackSnapshots rejects non-http URL", async () => {
   const { waybackSnapshots } = await import("../server/domain.mjs");
   await assert.rejects(waybackSnapshots({ url: "ftp://x.test", minGapMs: 0, fetchImpl: respond("[]") }), /invalid url/);
 });
+
+test("certSearch gives crt.sh a longer default timeout", async () => {
+  const { CRTSH_TIMEOUT_MS } = await import("../server/domain.mjs");
+  assert.equal(CRTSH_TIMEOUT_MS, 45000);
+});

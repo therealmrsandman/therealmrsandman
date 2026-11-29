@@ -21740,10 +21740,11 @@ async function rdapLookup({ domain, fetchImpl, ...net }) {
     raw
   };
 }
+var CRTSH_TIMEOUT_MS = 45e3;
 async function certSearch({ domain, fetchImpl, cap = 500, ...net }) {
   const d = normalizeDomain(domain);
   const url = `https://crt.sh/?q=%25.${d}&output=json`;
-  const { data, raw } = await fetchJson(url, { fetchImpl, label: "crt.sh", ...net });
+  const { data, raw } = await fetchJson(url, { fetchImpl, label: "crt.sh", timeoutMs: CRTSH_TIMEOUT_MS, ...net });
   if (!Array.isArray(data)) throw new Error("crt.sh returned non-JSON");
   const names = /* @__PURE__ */ new Set();
   const dates = [];
