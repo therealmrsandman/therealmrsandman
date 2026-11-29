@@ -7,7 +7,8 @@
   "plugins": [
     {
       "name": "token-meter",
-      "source": "./plugins/token-meter"
+      "source": "./plugins/token-meter",
+      "description": "A one-line meter above the prompt: context fill, tokens, cost and rate limits, with nudges to /compact or /clear."
     },
     {
       "name": "token-efficiency-routing",

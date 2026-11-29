@@ -1,6 +1,8 @@
 {
   "name": "token-efficiency-routing",
-  "version": "2.0.0",
-  "description": "Highest-priority rules for lean context use, model routing, and compact structured agent output.",
-  "author": { "name": "therealmrsandman" }
+  "version": "2.0.1",
+  "description": "Keeps context to the minimum a task needs: auto memory recall, model-routed agents, and /token-report.",
+  "author": {
+    "name": "therealmrsandman"
+  }
 }
