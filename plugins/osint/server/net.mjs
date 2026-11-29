@@ -20,7 +20,33 @@ function reserveSlot(host, minGapMs) {
   return start - now;
 }
 
-export async function fetchText(url, { fetchImpl = fetch, timeoutMs = 15000, minGapMs = 1000, label, headers = {}, onResponse } = {}) {
+const DEFAULT_MAX_BYTES = 20 * 1024 * 1024;
+
+// Read a body without ever holding more than maxBytes: fail, or cut it off when truncate is set.
+async function readCapped(res, maxBytes, truncate) {
+  if (!res.body) return "";
+  const reader = res.body.getReader();
+  const chunks = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (size + value.length > maxBytes) {
+      chunks.push(value.subarray(0, maxBytes - size));
+      await reader.cancel().catch(() => {});
+      if (!truncate) throw new Error("response too large");
+      break;
+    }
+    chunks.push(value);
+    size += value.length;
+  }
+  return Buffer.concat(chunks).toString("utf8");
+}
+
+export async function fetchText(
+  url,
+  { fetchImpl = fetch, timeoutMs = 15000, minGapMs = 1000, label, headers = {}, onResponse, redirect = "follow", maxBytes = DEFAULT_MAX_BYTES, truncate = false } = {}
+) {
   const host = new URL(url).host;
   const name = label ?? host;
   const wait = reserveSlot(host, minGapMs);
@@ -39,7 +65,7 @@ export async function fetchText(url, { fetchImpl = fetch, timeoutMs = 15000, min
           "user-agent": USER_AGENT,
         },
         signal: ctl.signal,
-        redirect: "follow",
+        redirect,
       });
     } catch (e) {
       if (timedOut(e)) throw new Error(`timeout fetching ${host}`);
@@ -48,7 +74,7 @@ export async function fetchText(url, { fetchImpl = fetch, timeoutMs = 15000, min
     if (onResponse) onResponse(res);
     if (!res.ok) throw new Error(`${name} unavailable (HTTP ${res.status})`);
     try {
-      return await res.text();
+      return await readCapped(res, maxBytes, truncate);
     } catch (e) {
       if (timedOut(e)) throw new Error(`timeout fetching ${host}`);
       throw e;

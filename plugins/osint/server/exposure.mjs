@@ -29,6 +29,7 @@ export async function codeSearch({ target, token, perPage = 30, fetchImpl, ...ne
       fetchImpl,
       label: "GitHub code search",
       minGapMs: 6000,
+      redirect: "error",
       ...net,
       headers: {
         accept: "application/vnd.github+json",
@@ -49,12 +50,14 @@ export async function codeSearch({ target, token, perPage = 30, fetchImpl, ...ne
     if (rate) throw new Error(`GitHub secondary rate limit; try again in ${rate.retryAfter} s`);
     throw new Error(e.message.split(token).join("***")); // messages come from status only; belt and braces
   }
-  const items = (data.items ?? []).map((it) => ({
-    repository: it.repository?.full_name ?? null,
-    path: it.path,
-    html_url: it.html_url,
-    sha: it.sha,
-    score: it.score,
+  if (!data || typeof data !== "object") throw new Error("GitHub code search returned unexpected JSON");
+  const str = (v) => (typeof v === "string" ? v : null);
+  const items = (Array.isArray(data.items) ? data.items : []).map((it) => ({
+    repository: str(it?.repository?.full_name),
+    path: str(it?.path),
+    html_url: str(it?.html_url)?.startsWith("https://github.com/") ? it.html_url : null,
+    sha: str(it?.sha),
+    score: typeof it?.score === "number" ? it.score : null,
   }));
   const total = Number(data.total_count ?? items.length);
   return { type: t.type, total_count: total, incomplete: !!data.incomplete_results, truncated: total > items.length, items };

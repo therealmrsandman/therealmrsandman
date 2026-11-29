@@ -74,3 +74,26 @@ test("robotsAllows retries after an unreachable robots.txt", async () => {
   assert.equal(await robotsAllows("https://flaky.test/a", { minGapMs: 0, fetchImpl }), false);
   assert.equal(await robotsAllows("https://flaky.test/a", { minGapMs: 0, fetchImpl }), true);
 });
+
+test("IPv6 ranges that embed private IPv4 are blocked", () => {
+  for (const ip of ["::7f00:1", "::127.0.0.1", "64:ff9b::a9fe:a9fe", "2002:7f00:1::", "fec0::1"]) {
+    assert.equal(isPrivateAddress(ip), true, ip);
+  }
+});
+
+test("robots.txt redirects are not followed", async () => {
+  let init;
+  const fetchImpl = async (_u, i) => ((init = i), new Response("User-agent: *\nAllow: /"));
+  await robotsAllows("https://noredir.test/a", { minGapMs: 0, fetchImpl });
+  assert.equal(init.redirect, "manual");
+});
+
+test("robots.txt redirect: public hop followed, private hop refused", async () => {
+  const lookup = async (h) => [{ address: h === "inner.test" ? "10.0.0.1" : "93.184.215.14", family: 4 }];
+  const hop = (to) => async (u) =>
+    u.includes("/robots.txt") && !u.startsWith(to) ? new Response("", { status: 301, headers: { location: `${to}/robots.txt` } }) : new Response("User-agent: *\nDisallow: /x");
+  assert.equal(await robotsAllows("https://redir-a.test/ok", { minGapMs: 0, lookup, fetchImpl: hop("https://www.redir-a.test") }), true);
+  assert.equal(await robotsAllows("https://redir-a.test/x", { minGapMs: 0, lookup, fetchImpl: hop("https://www.redir-a.test") }), false);
+  assert.equal(await robotsAllows("https://redir-b.test/y", { minGapMs: 0, lookup, fetchImpl: hop("http://inner.test") }), false);
+  assert.equal(await robotsAllows("https://redir-b.test/y", { minGapMs: 0, lookup, fetchImpl: async () => new Response("User-agent: *\nAllow: /") }), true);
+});

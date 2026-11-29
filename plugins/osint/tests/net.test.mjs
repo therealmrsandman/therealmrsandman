@@ -77,3 +77,10 @@ test("caller headers cannot replace the User-Agent", async () => {
     assert.equal(ua, USER_AGENT, key);
   }
 });
+
+test("fetchText enforces maxBytes while reading", async () => {
+  const big = new Response(new ReadableStream({ pull(c) { c.enqueue(new Uint8Array(64 * 1024)); } }));
+  await assert.rejects(fetchText("https://huge.test/", { minGapMs: 0, maxBytes: 256 * 1024, fetchImpl: async () => big }), /response too large/);
+  const t = await fetchText("https://small.test/", { minGapMs: 0, maxBytes: 10, truncate: true, fetchImpl: async () => new Response("0123456789abcdef") });
+  assert.equal(t, "0123456789");
+});

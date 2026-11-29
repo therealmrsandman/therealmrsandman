@@ -21,7 +21,10 @@ for (const [net, prefix] of [
   ["240.0.0.0", 4],
 ]) blocked.addSubnet(net, prefix, "ipv4");
 for (const [net, prefix] of [
-  ["::", 128],
+  ["::", 96], // unspecified + IPv4-compatible (::a.b.c.d)
+  ["64:ff9b::", 96], // NAT64
+  ["2002::", 16], // 6to4
+  ["fec0::", 10], // site-local (deprecated)
   ["::1", 128],
   ["fc00::", 7],
   ["fe80::", 10],
@@ -105,11 +108,37 @@ export function parseRobots(text, agent = AGENT) {
 
 const robotsCache = new Map();
 
+// RFC 9309: follow up to 5 redirects, each hop re-checked so robots.txt cannot point at a private host.
+async function fetchRobots(origin, { fetchImpl, lookup, ...net }) {
+  let url = `${origin}/robots.txt`;
+  for (let hop = 0; hop <= 5; hop++) {
+    let location = null;
+    try {
+      return await fetchText(url, {
+        fetchImpl,
+        label: "robots.txt",
+        redirect: "manual",
+        maxBytes: ROBOTS_MAX,
+        truncate: true,
+        onResponse: (res) => {
+          if (res.status >= 300 && res.status < 400) location = res.headers.get("location");
+        },
+        ...net,
+      });
+    } catch (e) {
+      if (!location) throw e;
+      url = new URL(location, url).href;
+      await checkTarget(url, lookup ? { lookup } : undefined);
+    }
+  }
+  throw new Error("robots.txt unavailable (too many redirects)");
+}
+
 export async function robotsAllows(url, { fetchImpl, ...net } = {}) {
   const u = new URL(url);
   let entry = robotsCache.get(u.origin);
   if (!entry) {
-    entry = fetchText(`${u.origin}/robots.txt`, { fetchImpl, label: "robots.txt", ...net }).then(
+    entry = fetchRobots(u.origin, { fetchImpl, ...net }).then(
       (text) => parseRobots(text),
       (e) => {
         // RFC 9309: 4xx means no restrictions; unreachable or 5xx means assume full disallow.

@@ -86,3 +86,12 @@ test("primary rate limit without a usable reset", async () => {
   const fetchImpl = async () => new Response("{}", { status: 403, headers: { "x-ratelimit-remaining": "0" } });
   await assert.rejects(codeSearch({ target: "example.com", ...opts(fetchImpl) }), /^Error: GitHub rate limit reached$/);
 });
+
+test("code search never follows redirects and tolerates odd JSON", async () => {
+  let init;
+  const r = await codeSearch({ target: "example.com", ...opts(async (_u, i) => ((init = i), new Response('{"total_count":1,"items":[{"path":{"x":1},"html_url":"https://evil.test/x","repository":{"full_name":"a/b"},"sha":"s","score":1}]}'))) });
+  assert.equal(init.redirect, "error");
+  assert.equal(r.items[0].path, null);
+  assert.equal(r.items[0].html_url, null);
+  await assert.rejects(codeSearch({ target: "example.com", ...opts(async () => new Response("null")) }), /unexpected JSON/);
+});

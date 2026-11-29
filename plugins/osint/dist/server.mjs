@@ -21647,7 +21647,28 @@ function reserveSlot(host, minGapMs) {
   lastStart.set(host, start);
   return start - now;
 }
-async function fetchText(url, { fetchImpl = fetch, timeoutMs = 15e3, minGapMs = 1e3, label, headers = {}, onResponse } = {}) {
+var DEFAULT_MAX_BYTES = 20 * 1024 * 1024;
+async function readCapped(res, maxBytes, truncate) {
+  if (!res.body) return "";
+  const reader = res.body.getReader();
+  const chunks = [];
+  let size = 0;
+  for (; ; ) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (size + value.length > maxBytes) {
+      chunks.push(value.subarray(0, maxBytes - size));
+      await reader.cancel().catch(() => {
+      });
+      if (!truncate) throw new Error("response too large");
+      break;
+    }
+    chunks.push(value);
+    size += value.length;
+  }
+  return Buffer.concat(chunks).toString("utf8");
+}
+async function fetchText(url, { fetchImpl = fetch, timeoutMs = 15e3, minGapMs = 1e3, label, headers = {}, onResponse, redirect = "follow", maxBytes = DEFAULT_MAX_BYTES, truncate = false } = {}) {
   const host = new URL(url).host;
   const name = label ?? host;
   const wait = reserveSlot(host, minGapMs);
@@ -21666,7 +21687,7 @@ async function fetchText(url, { fetchImpl = fetch, timeoutMs = 15e3, minGapMs = 
           "user-agent": USER_AGENT
         },
         signal: ctl.signal,
-        redirect: "follow"
+        redirect
       });
     } catch (e) {
       if (timedOut(e)) throw new Error(`timeout fetching ${host}`);
@@ -21675,7 +21696,7 @@ async function fetchText(url, { fetchImpl = fetch, timeoutMs = 15e3, minGapMs = 
     if (onResponse) onResponse(res);
     if (!res.ok) throw new Error(`${name} unavailable (HTTP ${res.status})`);
     try {
-      return await res.text();
+      return await readCapped(res, maxBytes, truncate);
     } catch (e) {
       if (timedOut(e)) throw new Error(`timeout fetching ${host}`);
       throw e;
@@ -21910,7 +21931,14 @@ for (const [net, prefix] of [
   ["240.0.0.0", 4]
 ]) blocked.addSubnet(net, prefix, "ipv4");
 for (const [net, prefix] of [
-  ["::", 128],
+  ["::", 96],
+  // unspecified + IPv4-compatible (::a.b.c.d)
+  ["64:ff9b::", 96],
+  // NAT64
+  ["2002::", 16],
+  // 6to4
+  ["fec0::", 10],
+  // site-local (deprecated)
   ["::1", 128],
   ["fc00::", 7],
   ["fe80::", 10],
@@ -21983,11 +22011,35 @@ function parseRobots(text, agent = AGENT) {
   };
 }
 var robotsCache = /* @__PURE__ */ new Map();
+async function fetchRobots(origin, { fetchImpl, lookup, ...net }) {
+  let url = `${origin}/robots.txt`;
+  for (let hop = 0; hop <= 5; hop++) {
+    let location = null;
+    try {
+      return await fetchText(url, {
+        fetchImpl,
+        label: "robots.txt",
+        redirect: "manual",
+        maxBytes: ROBOTS_MAX,
+        truncate: true,
+        onResponse: (res) => {
+          if (res.status >= 300 && res.status < 400) location = res.headers.get("location");
+        },
+        ...net
+      });
+    } catch (e) {
+      if (!location) throw e;
+      url = new URL(location, url).href;
+      await checkTarget(url, lookup ? { lookup } : void 0);
+    }
+  }
+  throw new Error("robots.txt unavailable (too many redirects)");
+}
 async function robotsAllows(url, { fetchImpl, ...net } = {}) {
   const u = new URL(url);
   let entry = robotsCache.get(u.origin);
   if (!entry) {
-    entry = fetchText(`${u.origin}/robots.txt`, { fetchImpl, label: "robots.txt", ...net }).then(
+    entry = fetchRobots(u.origin, { fetchImpl, ...net }).then(
       (text) => parseRobots(text),
       (e) => {
         if (/\(HTTP 4\d\d\)/.test(e.message)) return { allows: () => true };
@@ -22201,6 +22253,7 @@ async function codeSearch({ target, token, perPage = 30, fetchImpl, ...net }) {
       fetchImpl,
       label: "GitHub code search",
       minGapMs: 6e3,
+      redirect: "error",
       ...net,
       headers: {
         accept: "application/vnd.github+json",
@@ -22221,12 +22274,14 @@ async function codeSearch({ target, token, perPage = 30, fetchImpl, ...net }) {
     if (rate) throw new Error(`GitHub secondary rate limit; try again in ${rate.retryAfter} s`);
     throw new Error(e.message.split(token).join("***"));
   }
-  const items = (data.items ?? []).map((it) => ({
-    repository: it.repository?.full_name ?? null,
-    path: it.path,
-    html_url: it.html_url,
-    sha: it.sha,
-    score: it.score
+  if (!data || typeof data !== "object") throw new Error("GitHub code search returned unexpected JSON");
+  const str = (v) => typeof v === "string" ? v : null;
+  const items = (Array.isArray(data.items) ? data.items : []).map((it) => ({
+    repository: str(it?.repository?.full_name),
+    path: str(it?.path),
+    html_url: str(it?.html_url)?.startsWith("https://github.com/") ? it.html_url : null,
+    sha: str(it?.sha),
+    score: typeof it?.score === "number" ? it.score : null
   }));
   const total = Number(data.total_count ?? items.length);
   return { type: t.type, total_count: total, incomplete: !!data.incomplete_results, truncated: total > items.length, items };
