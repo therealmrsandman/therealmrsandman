@@ -23,7 +23,8 @@ every place that describes the plugin agrees. Work through the list that applies
 ## Changing an existing plugin
 
 - Bump `version` in its `plugin.json` (patch for fixes, minor for features,
-  major for breaking changes to commands, hooks or config).
+  major for breaking changes to commands, hooks or config). After it merges,
+  the `tag-plugins` workflow tags the release as `<name>--v<version>`.
 - If the one-line purpose changed, update it in `plugin.json`,
   `marketplace.json` and the root `README.md` table so all three match.
 - If a command, skill, hook or config option was added or removed, update the

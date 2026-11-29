@@ -19,4 +19,7 @@ Deletes a `claude/*` branch only when all of these hold:
 
 Unmerged branches with no PR are kept. The check uses PR state because a squash merge doesn't make a branch's commits part of `main`'s history. A run started by hand is a dry run by default.
 
+## tag-plugins.yml (pushes to main that change a plugin.json, or by hand)
+For each `plugins/*/.claude-plugin/plugin.json`, creates and pushes a `<name>--v<version>` tag (the `claude plugin tag` format) unless it already exists. It fails if a version isn't semver.
+
 Related: [[token-meter]], [[token-efficiency-routing]].
