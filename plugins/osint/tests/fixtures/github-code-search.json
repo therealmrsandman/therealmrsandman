@@ -1,0 +1,27 @@
+{
+  "total_count": 2,
+  "incomplete_results": false,
+  "items": [
+    {
+      "name": "config.yml",
+      "path": "deploy/config.yml",
+      "sha": "1111111111111111111111111111111111111111",
+      "url": "https://api.github.com/repositories/1/contents/deploy/config.yml?ref=abc",
+      "git_url": "https://api.github.com/repositories/1/git/blobs/1111111111111111111111111111111111111111",
+      "html_url": "https://github.com/acme/app/blob/abc/deploy/config.yml",
+      "repository": { "id": 1, "full_name": "acme/app", "private": false, "owner": { "login": "acme", "id": 9 } },
+      "score": 1.0,
+      "text_matches": [{ "fragment": "api_key: AKIA-FAKE-SECRET host: example.com" }]
+    },
+    {
+      "name": "README.md",
+      "path": "README.md",
+      "sha": "2222222222222222222222222222222222222222",
+      "url": "https://api.github.com/repositories/2/contents/README.md?ref=def",
+      "git_url": "https://api.github.com/repositories/2/git/blobs/2222222222222222222222222222222222222222",
+      "html_url": "https://github.com/someone/notes/blob/def/README.md",
+      "repository": { "id": 2, "full_name": "someone/notes", "private": false, "owner": { "login": "someone", "id": 8 } },
+      "score": 0.5
+    }
+  ]
+}

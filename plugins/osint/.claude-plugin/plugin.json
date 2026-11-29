@@ -1,0 +1,9 @@
+{
+  "name": "osint",
+  "version": "0.1.0",
+  "description": "Evidence-first OSINT: passive lookups, cited reports.",
+  "author": {
+    "name": "therealmrsandman",
+    "url": "https://github.com/therealmrsandman"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "objectClassName": "domain",
+  "ldhName": "EXAMPLE.COM",
+  "status": ["client delete prohibited", "client transfer prohibited"],
+  "events": [
+    { "eventAction": "registration", "eventDate": "1995-08-14T04:00:00Z" },
+    { "eventAction": "expiration", "eventDate": "2026-08-13T04:00:00Z" },
+    { "eventAction": "last changed", "eventDate": "2025-08-14T07:01:39Z" },
+    { "eventAction": "last update of RDAP database", "eventDate": "2026-11-28T12:00:00Z" }
+  ],
+  "entities": [
+    {
+      "objectClassName": "entity",
+      "roles": ["registrar"],
+      "vcardArray": ["vcard", [["version", {}, "text", "4.0"], ["fn", {}, "text", "Example Registrar, Inc."]]]
+    },
+    {
+      "objectClassName": "entity",
+      "roles": ["registrant"],
+      "vcardArray": ["vcard", [["version", {}, "text", "4.0"], ["fn", {}, "text", "Jane Placeholder"], ["email", {}, "text", "jane.placeholder@private.test"]]]
+    }
+  ],
+  "nameservers": [
+    { "objectClassName": "nameserver", "ldhName": "A.IANA-SERVERS.NET" },
+    { "objectClassName": "nameserver", "ldhName": "B.IANA-SERVERS.NET" }
+  ]
+}

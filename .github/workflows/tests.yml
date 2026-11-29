@@ -36,9 +36,27 @@ jobs:
         run: |
           claude plugin validate plugins/token-meter
           claude plugin validate plugins/token-efficiency-routing
+          claude plugin validate plugins/osint
       - name: Plugin tests
         working-directory: plugins/token-meter
         run: claude plugin test .
+
+  osint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install
+        working-directory: plugins/osint
+        run: npm ci
+      - name: Tests
+        working-directory: plugins/osint
+        run: npm test
+      - name: Bundle is up to date
+        working-directory: plugins/osint
+        run: npm run build && git diff --exit-code dist/
 
   dashboard:
     runs-on: ubuntu-latest
