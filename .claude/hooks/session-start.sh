@@ -2,6 +2,9 @@
 # Installs what this repo's tests need in Claude Code cloud sessions.
 set -euo pipefail
 
+# Run in the background so the session starts without waiting for npm.
+echo '{"async": true, "asyncTimeout": 300000}'
+
 cd "${CLAUDE_PROJECT_DIR:-.}"
 
 # Every session: run .githooks/pre-commit (plugin metadata check) before commits.
