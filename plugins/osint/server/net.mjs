@@ -32,7 +32,12 @@ export async function fetchText(url, { fetchImpl = fetch, timeoutMs = 15000, min
     let res;
     try {
       res = await fetchImpl(url, {
-        headers: { "user-agent": USER_AGENT, accept: "application/json, text/plain, */*", ...headers },
+        // Caller headers are lowercased and the fixed User-Agent is set last, so it cannot be replaced.
+        headers: {
+          accept: "application/json, text/plain, */*",
+          ...Object.fromEntries(Object.entries(headers).map(([k, v]) => [k.toLowerCase(), v])),
+          "user-agent": USER_AGENT,
+        },
         signal: ctl.signal,
         redirect: "follow",
       });

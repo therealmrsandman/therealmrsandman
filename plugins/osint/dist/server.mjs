@@ -21659,7 +21659,12 @@ async function fetchText(url, { fetchImpl = fetch, timeoutMs = 15e3, minGapMs = 
     let res;
     try {
       res = await fetchImpl(url, {
-        headers: { "user-agent": USER_AGENT, accept: "application/json, text/plain, */*", ...headers },
+        // Caller headers are lowercased and the fixed User-Agent is set last, so it cannot be replaced.
+        headers: {
+          accept: "application/json, text/plain, */*",
+          ...Object.fromEntries(Object.entries(headers).map(([k, v]) => [k.toLowerCase(), v])),
+          "user-agent": USER_AGENT
+        },
         signal: ctl.signal,
         redirect: "follow"
       });
@@ -22189,7 +22194,7 @@ async function codeSearch({ target, token, perPage = 30, fetchImpl, ...net }) {
   if (!token) throw new Error("github_code_search needs a GitHub token: set GITHUB_TOKEN");
   const n = Math.min(Math.max(1, Math.trunc(Number(perPage) || 30)), 50);
   const q = new URLSearchParams({ q: `"${t.target}"`, per_page: String(n) });
-  let rateReset = null;
+  let rate = null;
   let data;
   try {
     ({ data } = await fetchJson(`https://api.github.com/search/code?${q}`, {
@@ -22203,13 +22208,17 @@ async function codeSearch({ target, token, perPage = 30, fetchImpl, ...net }) {
         authorization: `Bearer ${token}`
       },
       onResponse: (res) => {
-        if ((res.status === 403 || res.status === 429) && res.headers.get("x-ratelimit-remaining") === "0") {
-          rateReset = Number(res.headers.get("x-ratelimit-reset"));
-        }
+        if (res.status !== 403 && res.status !== 429) return;
+        const reset = Number(res.headers.get("x-ratelimit-reset"));
+        const retryAfter = Number(res.headers.get("retry-after"));
+        if (res.headers.get("x-ratelimit-remaining") === "0") rate = { primary: true, reset: reset > 0 ? reset : null };
+        else if (retryAfter > 0) rate = { primary: false, retryAfter };
       }
     }));
   } catch (e) {
-    if (rateReset) throw new Error(`GitHub rate limit reached; try again after ${new Date(rateReset * 1e3).toISOString()}`);
+    if (rate?.primary)
+      throw new Error(rate.reset ? `GitHub rate limit reached; try again after ${new Date(rate.reset * 1e3).toISOString()}` : "GitHub rate limit reached");
+    if (rate) throw new Error(`GitHub secondary rate limit; try again in ${rate.retryAfter} s`);
     throw new Error(e.message.split(token).join("***"));
   }
   const items = (data.items ?? []).map((it) => ({

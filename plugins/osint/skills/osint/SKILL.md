@@ -70,4 +70,4 @@ Lookup tools save their own evidence and return `evidence_id`; do not call `evid
 
 ## Tools
 
-Available now: `evidence_save`, `evidence_list`, `report_build`, `dns_lookup`, `rdap_lookup`, `cert_search`, `wayback_snapshots`, `page_capture`, `map_capture`, `geocode`, `github_code_search`. The capture tools need Playwright; if one reports it missing, tell the user the install command it gives. `github_code_search` needs `GITHUB_TOKEN`. Until they ship, fetch public sources with the tools you have and save what you read with `evidence_save`.
+Available now: `evidence_save`, `evidence_list`, `report_build`, `dns_lookup`, `rdap_lookup`, `cert_search`, `wayback_snapshots`, `page_capture`, `map_capture`, `geocode`, `github_code_search`. The capture tools need Playwright; if one reports it missing, tell the user the install command it gives. `github_code_search` needs `GITHUB_TOKEN`.

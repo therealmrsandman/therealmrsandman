@@ -65,3 +65,15 @@ test("fetchJson parses and rejects non-JSON", async () => {
   await assert.rejects(fetchJson("https://j.test/b", { minGapMs: 0, label: "crt.sh", fetchImpl: respond("<html>") }), /crt\.sh returned non-JSON/);
   await assert.rejects(fetchJson("https://j.test/c", { minGapMs: 0, fetchImpl: respond("") }), /returned non-JSON/);
 });
+
+test("caller headers cannot replace the User-Agent", async () => {
+  for (const key of ["user-agent", "User-Agent"]) {
+    let ua;
+    await fetchText(`https://ua-override-${key.length}${key[0]}.test/`, {
+      minGapMs: 0,
+      headers: { [key]: "evil" },
+      fetchImpl: async (_u, init) => ((ua = new Headers(init.headers).get("user-agent")), new Response("ok")),
+    });
+    assert.equal(ua, USER_AGENT, key);
+  }
+});

@@ -74,3 +74,15 @@ test("errors never include the token or body", async () => {
     return true;
   });
 });
+
+test("secondary rate limit with retry-after", async () => {
+  for (const status of [403, 429]) {
+    const fetchImpl = async () => new Response("{}", { status, headers: { "retry-after": "60" } });
+    await assert.rejects(codeSearch({ target: "example.com", ...opts(fetchImpl) }), /secondary rate limit; try again in 60 s/);
+  }
+});
+
+test("primary rate limit without a usable reset", async () => {
+  const fetchImpl = async () => new Response("{}", { status: 403, headers: { "x-ratelimit-remaining": "0" } });
+  await assert.rejects(codeSearch({ target: "example.com", ...opts(fetchImpl) }), /^Error: GitHub rate limit reached$/);
+});
