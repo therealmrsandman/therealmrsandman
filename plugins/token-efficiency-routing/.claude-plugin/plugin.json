@@ -1,6 +1,6 @@
 {
   "name": "token-efficiency-routing",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "Keeps context to the minimum a task needs: auto memory recall, model-routed agents, and /token-report.",
   "author": {
     "name": "therealmrsandman"

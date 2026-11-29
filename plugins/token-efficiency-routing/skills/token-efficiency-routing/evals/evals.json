@@ -1,0 +1,20 @@
+{
+  "skill_name": "token-efficiency-routing",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Find every place this repo reads the GITHUB_TOKEN environment variable and tell me which files they're in.",
+      "expected_output": "Searches with Grep before opening any file, reads only the matching ranges, and answers with a short list of file:line locations and no progress narration."
+    },
+    {
+      "id": 2,
+      "prompt": "Classify these 30 support tickets into billing, bug or feature request. Use a subagent if it helps.",
+      "expected_output": "Routes the work to the extractor agent (not reasoner), passes only the tickets and labels, and gets back structured output with just the relevant fields."
+    },
+    {
+      "id": 3,
+      "prompt": "Pick up where we left off.",
+      "expected_output": "Reads next_action from the ## state section of .claude/memory.md and starts on it without re-planning; if there is none, says so and asks what to work on."
+    }
+  ]
+}
