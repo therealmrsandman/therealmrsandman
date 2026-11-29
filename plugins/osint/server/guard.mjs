@@ -1,0 +1,119 @@
+// What may be fetched: http(s) only, never private/loopback/metadata targets, and only where robots.txt allows.
+import dns from "node:dns";
+import { isIP, BlockList } from "node:net";
+import { fetchText } from "./net.mjs";
+
+const AGENT = "osint-plugin";
+const ROBOTS_MAX = 500 * 1024;
+
+const blocked = new BlockList();
+for (const [net, prefix] of [
+  ["0.0.0.0", 8],
+  ["10.0.0.0", 8],
+  ["100.64.0.0", 10],
+  ["127.0.0.0", 8],
+  ["169.254.0.0", 16],
+  ["172.16.0.0", 12],
+  ["192.0.0.0", 24],
+  ["192.168.0.0", 16],
+  ["198.18.0.0", 15],
+  ["224.0.0.0", 4],
+  ["240.0.0.0", 4],
+]) blocked.addSubnet(net, prefix, "ipv4");
+for (const [net, prefix] of [
+  ["::", 128],
+  ["::1", 128],
+  ["fc00::", 7],
+  ["fe80::", 10],
+  ["ff00::", 8],
+]) blocked.addSubnet(net, prefix, "ipv6");
+
+export function isPrivateAddress(ip) {
+  let a = String(ip).replace(/^\[|\]$/g, "").toLowerCase();
+  const mapped = a.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
+  if (mapped) a = mapped[1];
+  const v = isIP(a);
+  if (v === 4) return blocked.check(a, "ipv4");
+  if (v === 6) return blocked.check(a, "ipv6");
+  return true; // not an IP: treat as unsafe
+}
+
+export async function checkTarget(url, { lookup = dns.promises.lookup } = {}) {
+  let u;
+  try {
+    u = new URL(url);
+  } catch {
+    throw new Error(`invalid url: ${url}`);
+  }
+  if (u.protocol !== "http:" && u.protocol !== "https:") throw new Error(`invalid url: ${url}`);
+  const host = u.hostname.replace(/^\[|\]$/g, "");
+  const addrs = isIP(host) ? [{ address: host }] : await lookup(host, { all: true });
+  if (!addrs.length || addrs.some((a) => isPrivateAddress(a.address))) throw new Error(`blocked private address: ${host}`);
+  return u;
+}
+
+function ruleRegex(path) {
+  const anchored = path.endsWith("$");
+  const body = (anchored ? path.slice(0, -1) : path)
+    .split("*")
+    .map((s) => s.replace(/[.+?^${}()|[\]\\]/g, "\\$&"))
+    .join(".*");
+  return new RegExp("^" + body + (anchored ? "$" : ""));
+}
+
+export function parseRobots(text, agent = AGENT) {
+  const groups = [];
+  let current = null;
+  let lastWasAgent = false;
+  for (const rawLine of String(text).slice(0, ROBOTS_MAX).split(/\r\n|\r|\n/)) {
+    const line = rawLine.replace(/#.*/, "").trim();
+    const m = line.match(/^([A-Za-z-]+)\s*:\s*(.*)$/);
+    if (!m) continue;
+    const key = m[1].toLowerCase();
+    const value = m[2].trim();
+    if (key === "user-agent") {
+      if (!lastWasAgent) groups.push((current = { agents: [], rules: [] }));
+      current.agents.push(value.toLowerCase());
+      lastWasAgent = true;
+    } else if ((key === "allow" || key === "disallow") && current) {
+      if (value) current.rules.push({ allow: key === "allow", path: value, re: ruleRegex(value) });
+      lastWasAgent = false;
+    } else {
+      lastWasAgent = false;
+    }
+  }
+  const name = agent.toLowerCase();
+  let chosen = groups.filter((g) => g.agents.includes(name));
+  if (!chosen.length) chosen = groups.filter((g) => g.agents.includes("*"));
+  const rules = chosen.flatMap((g) => g.rules);
+  return {
+    allows(path) {
+      let best = null;
+      for (const r of rules) {
+        if (!r.re.test(path)) continue;
+        if (!best || r.path.length > best.path.length || (r.path.length === best.path.length && r.allow)) best = r;
+      }
+      return best ? best.allow : true;
+    },
+  };
+}
+
+const robotsCache = new Map();
+
+export async function robotsAllows(url, { fetchImpl, ...net } = {}) {
+  const u = new URL(url);
+  let entry = robotsCache.get(u.origin);
+  if (!entry) {
+    entry = fetchText(`${u.origin}/robots.txt`, { fetchImpl, label: "robots.txt", ...net }).then(
+      (text) => parseRobots(text),
+      (e) => {
+        // RFC 9309: 4xx means no restrictions; unreachable or 5xx means assume full disallow.
+        if (/\(HTTP 4\d\d\)/.test(e.message)) return { allows: () => true };
+        robotsCache.delete(u.origin); // transient: retry on the next capture
+        return { allows: () => false };
+      }
+    );
+    robotsCache.set(u.origin, entry);
+  }
+  return (await entry).allows(u.pathname + u.search);
+}
