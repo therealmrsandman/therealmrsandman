@@ -67,3 +67,86 @@ test("rdapLookup 404", async () => {
     /rdap\.org unavailable \(HTTP 404\)/
   );
 });
+
+test("certSearch dedupes and sorts names", async () => {
+  const { certSearch } = await import("../server/domain.mjs");
+  let url;
+  const body = await fixture("crtsh-example.json");
+  const r = await certSearch({ domain: "Example.com", minGapMs: 0, fetchImpl: async (u) => ((url = u), new Response(body)) });
+  assert.equal(url, "https://crt.sh/?q=%25.example.com&output=json");
+  assert.deepEqual(r.names, ["*.example.com", "example.com", "mail.example.com", "www.example.com"]);
+  assert.equal(r.certificates, 4);
+  assert.equal(r.truncated, false);
+  assert.equal(r.first_seen, "2024-03-01T00:00:00");
+  assert.equal(r.last_seen, "2026-02-02T00:00:00");
+  assert.equal(r.raw, body);
+});
+
+test("certSearch caps names", async () => {
+  const { certSearch } = await import("../server/domain.mjs");
+  const rows = Array.from({ length: 600 }, (_, i) => ({ name_value: `h${i}.example.com`, not_before: "2025-01-01T00:00:00" }));
+  const body = JSON.stringify(rows);
+  const r = await certSearch({ domain: "example.com", minGapMs: 0, fetchImpl: respond(body) });
+  assert.equal(r.names.length, 500);
+  assert.equal(r.truncated, true);
+  assert.equal(r.certificates, 600);
+  assert.equal(JSON.parse(r.raw).length, 600);
+});
+
+test("certSearch empty array", async () => {
+  const { certSearch } = await import("../server/domain.mjs");
+  const r = await certSearch({ domain: "example.com", minGapMs: 0, fetchImpl: respond("[]") });
+  assert.equal(r.certificates, 0);
+  assert.deepEqual(r.names, []);
+  assert.equal(r.first_seen, null);
+  assert.equal(r.last_seen, null);
+});
+
+test("certSearch HTML body", async () => {
+  const { certSearch } = await import("../server/domain.mjs");
+  await assert.rejects(certSearch({ domain: "example.com", minGapMs: 0, fetchImpl: respond("<html>busy</html>") }), /crt\.sh returned non-JSON/);
+});
+
+test("waybackSnapshots parses CDX", async () => {
+  const { waybackSnapshots } = await import("../server/domain.mjs");
+  let url;
+  const body = await fixture("cdx-example.json");
+  const r = await waybackSnapshots({ url: "Example.com", minGapMs: 0, fetchImpl: async (u) => ((url = u), new Response(body)) });
+  const q = new URL(url);
+  assert.equal(q.origin + q.pathname, "https://web.archive.org/cdx/search/cdx");
+  assert.equal(q.searchParams.get("url"), "example.com");
+  assert.equal(q.searchParams.get("limit"), "50");
+  assert.equal(q.searchParams.get("collapse"), "digest");
+  assert.equal(r.count, 3);
+  assert.equal(r.first, "20020120142510");
+  assert.equal(r.last, "20260115093000");
+  assert.deepEqual(r.snapshots[0], {
+    timestamp: "20020120142510",
+    original: "http://example.com:80/",
+    status: "200",
+    archive_url: "https://web.archive.org/web/20020120142510/http://example.com:80/",
+  });
+  assert.equal(r.raw, body);
+});
+
+test("waybackSnapshots accepts an https URL", async () => {
+  const { waybackSnapshots } = await import("../server/domain.mjs");
+  let url;
+  await waybackSnapshots({ url: "https://example.com/about", minGapMs: 0, fetchImpl: async (u) => ((url = u), new Response("[]")) });
+  assert.equal(new URL(url).searchParams.get("url"), "https://example.com/about");
+});
+
+test("waybackSnapshots header-only or empty", async () => {
+  const { waybackSnapshots } = await import("../server/domain.mjs");
+  for (const body of ["[]", '[["timestamp","original","statuscode","mimetype","digest"]]']) {
+    const r = await waybackSnapshots({ url: "example.com", minGapMs: 0, fetchImpl: respond(body) });
+    assert.equal(r.count, 0);
+    assert.deepEqual(r.snapshots, []);
+    assert.equal(r.first, null);
+  }
+});
+
+test("waybackSnapshots rejects non-http URL", async () => {
+  const { waybackSnapshots } = await import("../server/domain.mjs");
+  await assert.rejects(waybackSnapshots({ url: "ftp://x.test", minGapMs: 0, fetchImpl: respond("[]") }), /invalid url/);
+});

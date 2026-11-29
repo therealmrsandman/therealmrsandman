@@ -1,0 +1,6 @@
+[
+  { "id": 1, "issuer_name": "C=US, O=Let's Encrypt, CN=R3", "name_value": "example.com\nwww.example.com", "not_before": "2025-01-10T00:00:00", "not_after": "2025-04-10T00:00:00" },
+  { "id": 2, "issuer_name": "C=US, O=Let's Encrypt, CN=R3", "name_value": "WWW.Example.com", "not_before": "2025-04-01T00:00:00", "not_after": "2025-07-01T00:00:00" },
+  { "id": 3, "issuer_name": "C=US, O=DigiCert Inc, CN=DigiCert", "name_value": "*.example.com", "not_before": "2024-03-01T00:00:00", "not_after": "2025-03-01T00:00:00" },
+  { "id": 4, "issuer_name": "C=US, O=Let's Encrypt, CN=R3", "name_value": "mail.example.com\nexample.com", "not_before": "2026-02-02T00:00:00", "not_after": "2026-05-03T00:00:00" }
+]

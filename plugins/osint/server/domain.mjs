@@ -55,3 +55,72 @@ export async function rdapLookup({ domain, fetchImpl, ...net }) {
     raw,
   };
 }
+
+export async function certSearch({ domain, fetchImpl, cap = 500, ...net }) {
+  const d = normalizeDomain(domain);
+  const url = `https://crt.sh/?q=%25.${d}&output=json`;
+  const { data, raw } = await fetchJson(url, { fetchImpl, label: "crt.sh", ...net });
+  if (!Array.isArray(data)) throw new Error("crt.sh returned non-JSON");
+  const names = new Set();
+  const dates = [];
+  for (const row of data) {
+    for (const n of String(row?.name_value ?? "").split("\n")) {
+      const name = n.trim().toLowerCase();
+      if (name) names.add(name);
+    }
+    if (row?.not_before) dates.push(String(row.not_before));
+  }
+  dates.sort();
+  const all = [...names].sort();
+  return {
+    domain: d,
+    certificates: data.length,
+    names: all.slice(0, cap),
+    truncated: all.length > cap,
+    first_seen: dates[0] ?? null,
+    last_seen: dates.at(-1) ?? null,
+    raw,
+  };
+}
+
+function waybackTarget(input) {
+  const s = String(input ?? "").trim();
+  if (/^[a-z][a-z0-9+.-]*:/i.test(s)) {
+    let u;
+    try {
+      u = new URL(s);
+    } catch {
+      throw new Error(`invalid url: ${input}`);
+    }
+    if (u.protocol !== "http:" && u.protocol !== "https:") throw new Error(`invalid url: ${input}`);
+    normalizeDomain(u.hostname);
+    return u.href;
+  }
+  return normalizeDomain(s);
+}
+
+export async function waybackSnapshots({ url, fetchImpl, limit = 50, ...net }) {
+  const target = waybackTarget(url);
+  const n = Math.min(Math.max(1, Math.trunc(Number(limit) || 50)), 1000);
+  const q = new URLSearchParams({
+    url: target,
+    output: "json",
+    limit: String(n),
+    fl: "timestamp,original,statuscode,mimetype,digest",
+    collapse: "digest",
+  });
+  const { data, raw } = await fetchJson(`https://web.archive.org/cdx/search/cdx?${q}`, {
+    fetchImpl,
+    label: "web.archive.org",
+    ...net,
+  });
+  if (!Array.isArray(data)) throw new Error("web.archive.org returned non-JSON");
+  const snapshots = data.slice(1).map(([timestamp, original, status]) => ({
+    timestamp,
+    original,
+    status,
+    archive_url: `https://web.archive.org/web/${timestamp}/${original}`,
+  }));
+  const stamps = snapshots.map((s) => s.timestamp).sort();
+  return { url: target, count: snapshots.length, first: stamps[0] ?? null, last: stamps.at(-1) ?? null, snapshots, raw };
+}
