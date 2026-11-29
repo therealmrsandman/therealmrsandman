@@ -1,4 +1,0 @@
-[
-  {"place_id":1,"licence":"Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright","osm_type":"relation","osm_id":2192363,"lat":"52.3730796","lon":"4.8924534","category":"boundary","type":"administrative","place_rank":12,"importance":0.82,"addresstype":"city","name":"Amsterdam","display_name":"Amsterdam, North Holland, Netherlands","boundingbox":["52.2781742","52.4310638","4.7287589","5.0791619"]},
-  {"place_id":2,"licence":"Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright","osm_type":"node","osm_id":151589,"lat":"52.3791283","lon":"4.9003","category":"railway","type":"station","place_rank":30,"importance":0.5,"addresstype":"railway","name":"Amsterdam Centraal","display_name":"Amsterdam Centraal, Stationsplein, Amsterdam, Netherlands","boundingbox":["52.3741283","52.3841283","4.8953","4.9053"]}
-]
