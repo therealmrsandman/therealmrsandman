@@ -1,7 +1,8 @@
 name: tag-plugins
 
 # Creates a <name>--v<version> tag (the `claude plugin tag` format) for each
-# plugin whose plugin.json version has no tag yet.
+# plugin whose plugin.json version has no tag yet, and a GitHub release for
+# each tag that has none.
 on:
   push:
     branches: [main]
@@ -40,12 +41,13 @@ jobs:
             tag="${name}--v${version}"
             if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
               echo "$tag already exists"
-              continue
+            else
+              git tag -a "$tag" -m "$name $version"
+              git push origin "refs/tags/$tag"
+              echo "Created $tag"
             fi
-            git tag -a "$tag" -m "$name $version"
-            git push origin "refs/tags/$tag"
-            echo "Created $tag"
-            # GitHub release for the new tag, with notes generated from the merged PRs.
+            # Every tag gets a GitHub release with generated notes. Running the workflow
+            # by hand backfills releases for tags that were created before this step.
             if gh release view "$tag" >/dev/null 2>&1; then
               echo "Release $tag already exists"
             else
