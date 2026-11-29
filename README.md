@@ -20,6 +20,7 @@
 | --- | --- |
 | [**token-meter**](plugins/token-meter/) | A one-line meter above the prompt for context fill, cost and budget. |
 | [**token-efficiency-routing**](plugins/token-efficiency-routing/) | Memory recall, model-routed agents and the `/token-report` command. |
+| [**osint**](plugins/osint/) | Evidence-first OSINT: passive lookups and cited reports that state coverage and uncertainty. |
 
 ## ⚡ Quick start
 
