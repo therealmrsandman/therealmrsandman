@@ -18,7 +18,7 @@ test(".mcp.json server starts from a copy with no node_modules", async () => {
   const client = new Client({ name: "t", version: "0" });
   await client.connect(new StdioClientTransport({ command: process.execPath, args, cwd: copy, env: { ...process.env, OSINT_ROOT: copy } }));
   try {
-    assert.equal((await client.listTools()).tools.length, 7);
+    assert.equal((await client.listTools()).tools.length, 10);
   } finally {
     await client.close();
   }

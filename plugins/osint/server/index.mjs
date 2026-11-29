@@ -6,6 +6,8 @@ import { z } from "zod";
 import { saveEvidence, listEvidence, assertCaseName } from "./evidence.mjs";
 import { dnsLookup, rdapLookup, certSearch, waybackSnapshots } from "./domain.mjs";
 import { buildReport } from "./report.mjs";
+import { capturePage } from "./capture.mjs";
+import { geocode } from "./places.mjs";
 
 const root = () => process.env.OSINT_ROOT || process.cwd();
 const caseArg = z.string().describe("Case name: lowercase letters, digits, hyphens (e.g. acme-domains)");
@@ -130,6 +132,62 @@ lookupTool(
         : `wayback: ${result.count} snapshots of ${result.url}${result.count ? ` (${result.first}–${result.last})` : ""}`,
     };
   }
+);
+
+lookupTool(
+  "geocode",
+  "Find places (cities, landmarks, buildings, features) via OpenStreetMap Nominatim, max 5 results. Places only: never a private individual's home. Saves the raw response as evidence.",
+  {
+    query: z.string().describe("Place name or description, e.g. 'Amsterdam Centraal'"),
+    limit: z.number().int().min(1).max(5).optional(),
+  },
+  async ({ query, limit }) => {
+    const result = await geocode({ query, limit });
+    return {
+      result,
+      source: `https://nominatim.openstreetmap.org/search?${new URLSearchParams({ q: result.query, format: "jsonv2" })}`,
+      kind: "geocode",
+      summary: `nominatim: ${result.count} results for "${result.query}"`,
+    };
+  }
+);
+
+// Capture tools save three evidence items (text, html, screenshot); a failed capture saves nothing.
+function captureTool(name, preset, description) {
+  server.registerTool(
+    name,
+    { description, inputSchema: { case: caseArg, url: z.string().describe("Public http(s) URL") } },
+    wrap(async ({ case: caseName, url }) => {
+      assertCaseName(caseName);
+      const r = await capturePage({ url, preset });
+      const save = (kind, content, ext, what) =>
+        saveEvidence({ root: root(), caseName, source: r.final_url, kind, summary: `${preset} ${what}: ${r.title || r.final_url}`, content, ext });
+      const text = await save(`${preset}-text`, r.text, "txt", "text");
+      const html = await save(`${preset}-html`, r.html, "html", "html");
+      const shot = await save("screenshot", r.screenshot, "png", "screenshot");
+      return {
+        url: r.url,
+        final_url: r.final_url,
+        status: r.status,
+        title: r.title,
+        excerpt: r.text.slice(0, 2000),
+        text_truncated: r.text_truncated,
+        html_truncated: r.html_truncated,
+        evidence_ids: { text: text.id, html: html.id, screenshot: shot.id },
+      };
+    })
+  );
+}
+
+captureTool(
+  "page_capture",
+  "page",
+  "Capture a public web page with a fresh headless browser (no logins): text, HTML and full-page screenshot, saved as evidence. Refuses private addresses and pages robots.txt disallows. Needs Playwright."
+);
+captureTool(
+  "map_capture",
+  "map",
+  "Capture a public map or GIS viewer URL (1600x1000 viewport, waits for tiles): text, HTML and screenshot, saved as evidence. Same refusals as page_capture. Needs Playwright."
 );
 
 await server.connect(new StdioServerTransport());

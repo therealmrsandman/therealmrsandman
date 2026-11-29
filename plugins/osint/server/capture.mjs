@@ -1,5 +1,6 @@
 // Page and map capture with Playwright (optional). Fresh context per capture: no stored logins.
 import { createRequire } from "node:module";
+import { execFileSync } from "node:child_process";
 import { join, delimiter } from "node:path";
 import { checkTarget, robotsAllows } from "./guard.mjs";
 import { USER_AGENT } from "./net.mjs";
@@ -13,12 +14,31 @@ const PRESETS = {
   map: { viewport: { width: 1600, height: 1000 }, fullPage: false, settleMs: 3000 },
 };
 
-export async function loadPlaywright() {
-  try {
-    return await import("playwright");
-  } catch {}
-  const bases = [process.cwd(), ...(process.env.NODE_PATH ?? "").split(delimiter).filter(Boolean)];
-  for (const base of bases) {
+let globalRoot;
+function npmGlobalRoot() {
+  if (globalRoot === undefined) {
+    try {
+      globalRoot = execFileSync("npm", ["root", "-g"], { encoding: "utf8", timeout: 10000, stdio: ["ignore", "pipe", "ignore"] }).trim() || null;
+    } catch {
+      globalRoot = null;
+    }
+  }
+  return globalRoot;
+}
+
+// Where to look for an installed playwright: the project, NODE_PATH, and npm's global folder
+// (the plugin itself ships no node_modules, so a plain import usually fails).
+export function playwrightBases() {
+  return [process.cwd(), ...(process.env.NODE_PATH ?? "").split(delimiter).filter(Boolean), npmGlobalRoot()].filter(Boolean);
+}
+
+export async function loadPlaywright({ bases } = {}) {
+  if (!bases) {
+    try {
+      return await import("playwright");
+    } catch {}
+  }
+  for (const base of bases ?? playwrightBases()) {
     try {
       return createRequire(join(base, "noop.js"))("playwright");
     } catch {}

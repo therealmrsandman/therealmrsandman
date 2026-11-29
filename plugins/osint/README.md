@@ -31,10 +31,19 @@ osint-cases/acme-domains/
 | `rdap_lookup` | Registrar, status, key dates, nameservers from rdap.org (no registrant contacts) |
 | `cert_search` | Hostnames in certificate transparency logs (crt.sh), capped at 500 |
 | `wayback_snapshots` | Wayback Machine captures of a domain or URL (CDX API) |
+| `page_capture` | Headless-browser capture of a public page: text, HTML, full-page screenshot |
+| `map_capture` | The same for public map and GIS viewer URLs (larger viewport, waits for tiles) |
+| `geocode` | Places via OpenStreetMap Nominatim, max 5 results. Data © OpenStreetMap contributors, ODbL 1.0 |
 
 Each lookup saves its raw response as evidence and returns an `evidence_id`. Network calls send the User-Agent `osint-plugin/0.1 (+https://github.com/therealmrsandman/therealmrsandman)`, time out after 15 s, and wait at least 1 s between requests to the same host.
 
-Coming in later phases: page and map capture (Playwright); geocoding (Nominatim); an own-exposure GitHub code search.
+Page and map capture use a fresh browser context each time (no cookies or logins), check robots.txt first, and refuse private, loopback and cloud-metadata addresses, including redirects to them. They need Playwright, which is not bundled:
+
+```bash
+npm install -g playwright && npx playwright install chromium
+```
+
+Coming in a later phase: an own-exposure GitHub code search.
 
 ## Guardrails
 
@@ -44,6 +53,7 @@ Coming in later phases: page and map capture (Playwright); geocoding (Nominatim)
 - Passive lookups only (no port scanning or probing hosts the user doesn't own).
 - Own-exposure checks only on targets the user states they own.
 - Never show secret values.
+- Never geocode, map or capture a private individual's home.
 
 ## Development
 

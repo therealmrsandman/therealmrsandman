@@ -28,6 +28,9 @@ test("lists the tools", async () => {
       "dns_lookup",
       "evidence_list",
       "evidence_save",
+      "geocode",
+      "map_capture",
+      "page_capture",
       "rdap_lookup",
       "report_build",
       "wayback_snapshots",
@@ -84,6 +87,25 @@ test("lookup tools reject bad input without network", async () => {
     assert.equal(c.isError, true);
     assert.match(c.content[0].text, /invalid url/);
     const list = await client.callTool({ name: "evidence_list", arguments: { case: "t2" } });
+    assert.deepEqual(JSON.parse(list.content[0].text), []);
+  } finally {
+    await client.close();
+  }
+});
+
+test("capture tools reject private targets without a browser", async () => {
+  const { client } = await connect();
+  try {
+    const r = await client.callTool({ name: "page_capture", arguments: { case: "t3", url: "http://127.0.0.1/" } });
+    assert.equal(r.isError, true);
+    assert.match(r.content[0].text, /blocked private address/);
+    const m = await client.callTool({ name: "map_capture", arguments: { case: "t3", url: "file:///etc/passwd" } });
+    assert.equal(m.isError, true);
+    assert.match(m.content[0].text, /invalid url/);
+    const g = await client.callTool({ name: "geocode", arguments: { case: "t3", query: "" } });
+    assert.equal(g.isError, true);
+    assert.match(g.content[0].text, /invalid query/);
+    const list = await client.callTool({ name: "evidence_list", arguments: { case: "t3" } });
     assert.deepEqual(JSON.parse(list.content[0].text), []);
   } finally {
     await client.close();

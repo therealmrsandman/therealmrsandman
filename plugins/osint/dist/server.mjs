@@ -3367,8 +3367,8 @@ var require_utils = __commonJS({
     var HOST_DELIMS = { "@": "%40", "/": "%2F", "?": "%3F", "#": "%23", ":": "%3A" };
     var HOST_DELIM_RE = /[@/?#:]/g;
     var HOST_DELIM_NO_COLON_RE = /[@/?#]/g;
-    function reescapeHostDelimiters(host, isIP) {
-      const re = isIP ? HOST_DELIM_NO_COLON_RE : HOST_DELIM_RE;
+    function reescapeHostDelimiters(host, isIP2) {
+      const re = isIP2 ? HOST_DELIM_NO_COLON_RE : HOST_DELIM_RE;
       re.lastIndex = 0;
       return host.replace(re, (ch) => HOST_DELIMS[ch]);
     }
@@ -4065,12 +4065,12 @@ var require_fast_uri = __commonJS({
       const host = matches[4];
       return hasMalformedPercentEncoding(matches[3]) || host !== void 0 && !isIPLiteral(host) && hasMalformedPercentEncoding(host) || hasMalformedPercentEncoding(matches[6]) || hasMalformedPercentEncoding(matches[7]) || hasMalformedPercentEncoding(matches[8]);
     }
-    function canonicalizeHost(parsed, options, schemeHandler, isIP) {
-      if (hasForbiddenDomainHost(parsed, options, schemeHandler, isIP)) {
+    function canonicalizeHost(parsed, options, schemeHandler, isIP2) {
+      if (hasForbiddenDomainHost(parsed, options, schemeHandler, isIP2)) {
         parsed.error = parsed.error || MALFORMED_HOST_ERROR;
         return true;
       }
-      if (!options.unicodeSupport && (!schemeHandler || !schemeHandler.unicodeSupport) && parsed.host && !isIPLiteral(parsed.host) && (options.domainHost || schemeHandler && schemeHandler.domainHost) && isIP === false && nonSimpleDomain(parsed.host)) {
+      if (!options.unicodeSupport && (!schemeHandler || !schemeHandler.unicodeSupport) && parsed.host && !isIPLiteral(parsed.host) && (options.domainHost || schemeHandler && schemeHandler.domainHost) && isIP2 === false && nonSimpleDomain(parsed.host)) {
         let url;
         try {
           url = new URL("http://" + parsed.host);
@@ -4086,9 +4086,9 @@ var require_fast_uri = __commonJS({
       }
       return false;
     }
-    function hasForbiddenDomainHost(parsed, options, schemeHandler, isIP) {
+    function hasForbiddenDomainHost(parsed, options, schemeHandler, isIP2) {
       return Boolean(
-        parsed.host && isIP === false && !isIPLiteral(parsed.host) && (options.domainHost || schemeHandler && schemeHandler.domainHost) && FORBIDDEN_DOMAIN_HOST_CHARACTER.test(parsed.host)
+        parsed.host && isIP2 === false && !isIPLiteral(parsed.host) && (options.domainHost || schemeHandler && schemeHandler.domainHost) && FORBIDDEN_DOMAIN_HOST_CHARACTER.test(parsed.host)
       );
     }
     function isHostOnlyURL(url) {
@@ -4111,7 +4111,7 @@ var require_fast_uri = __commonJS({
       let malformedHost = false;
       let malformedIPLiteral = false;
       let malformedScheme = false;
-      let isIP = false;
+      let isIP2 = false;
       if (options.reference === "suffix") {
         if (options.scheme) {
           uri = options.scheme + ":" + uri;
@@ -4173,15 +4173,15 @@ var require_fast_uri = __commonJS({
             const bracketedIPLiteral = isIPLiteral(parsed.host);
             const hasIPLiteralBracket = parsed.host.indexOf("[") !== -1 || parsed.host.indexOf("]") !== -1;
             const ipv6result = normalizeIPv6(parsed.host);
-            isIP = ipv6result.isIPV6 || ipv6result.isIPVFuture === true;
+            isIP2 = ipv6result.isIPV6 || ipv6result.isIPVFuture === true;
             malformedIPLiteral = hasIPLiteralBracket && (!bracketedIPLiteral || ipv6result.error === true);
-            parsed.host = isIP ? ipv6result.host : ipv6result.host.toLowerCase();
+            parsed.host = isIP2 ? ipv6result.host : ipv6result.host.toLowerCase();
             if (malformedIPLiteral) {
               parsed.error = parsed.error || MALFORMED_HOST_ERROR;
               malformedAuthorityOrPort = true;
             }
           } else {
-            isIP = true;
+            isIP2 = true;
           }
         }
         if (parsed.scheme === void 0 && parsed.userinfo === void 0 && parsed.host === void 0 && parsed.port === void 0 && parsed.query === void 0 && !parsed.path) {
@@ -4198,14 +4198,14 @@ var require_fast_uri = __commonJS({
         }
         const schemeHandler = getSchemeHandler(options.scheme || parsed.scheme);
         if (!malformedIPLiteral) {
-          malformedHost = canonicalizeHost(parsed, options, schemeHandler, isIP);
+          malformedHost = canonicalizeHost(parsed, options, schemeHandler, isIP2);
         }
         if (uri.indexOf("%") !== -1 && parsed.host !== void 0 && !malformedIPLiteral) {
-          let host = isIP ? parsed.host : normalizePercentEncoding(parsed.host, true);
-          if (!isIP) {
+          let host = isIP2 ? parsed.host : normalizePercentEncoding(parsed.host, true);
+          if (!isIP2) {
             host = normalizePercentEncoding(host.toLowerCase());
           }
-          parsed.host = isIP || options.scheme !== "null" ? reescapeHostDelimiters(host, isIP) : host;
+          parsed.host = isIP2 || options.scheme !== "null" ? reescapeHostDelimiters(host, isIP2) : host;
         }
         if (!schemeHandler || schemeHandler && !schemeHandler.skipNormalize) {
           if (parsed.path) {
@@ -21741,7 +21741,7 @@ async function rdapLookup({ domain, fetchImpl, ...net }) {
   };
 }
 var CRTSH_TIMEOUT_MS = 45e3;
-async function certSearch({ domain, fetchImpl, cap = 500, ...net }) {
+async function certSearch({ domain, fetchImpl, cap: cap2 = 500, ...net }) {
   const d = normalizeDomain(domain);
   const url = `https://crt.sh/?q=%25.${d}&output=json`;
   const { data, raw } = await fetchJson(url, { fetchImpl, label: "crt.sh", timeoutMs: CRTSH_TIMEOUT_MS, ...net });
@@ -21760,8 +21760,8 @@ async function certSearch({ domain, fetchImpl, cap = 500, ...net }) {
   return {
     domain: d,
     certificates: data.length,
-    names: all.slice(0, cap),
-    truncated: all.length > cap,
+    names: all.slice(0, cap2),
+    truncated: all.length > cap2,
     first_seen: dates[0] ?? null,
     last_seen: dates.at(-1) ?? null,
     raw
@@ -21877,6 +21877,239 @@ async function buildReport({ root: root2, caseName, title, findings = [], covere
   return { path, markdown };
 }
 
+// server/capture.mjs
+import { createRequire } from "node:module";
+import { execFileSync } from "node:child_process";
+import { join as join3, delimiter } from "node:path";
+
+// server/guard.mjs
+import dns2 from "node:dns";
+import { isIP, BlockList } from "node:net";
+var AGENT = "osint-plugin";
+var ROBOTS_MAX = 500 * 1024;
+var blocked = new BlockList();
+for (const [net, prefix] of [
+  ["0.0.0.0", 8],
+  ["10.0.0.0", 8],
+  ["100.64.0.0", 10],
+  ["127.0.0.0", 8],
+  ["169.254.0.0", 16],
+  ["172.16.0.0", 12],
+  ["192.0.0.0", 24],
+  ["192.168.0.0", 16],
+  ["198.18.0.0", 15],
+  ["224.0.0.0", 4],
+  ["240.0.0.0", 4]
+]) blocked.addSubnet(net, prefix, "ipv4");
+for (const [net, prefix] of [
+  ["::", 128],
+  ["::1", 128],
+  ["fc00::", 7],
+  ["fe80::", 10],
+  ["ff00::", 8]
+]) blocked.addSubnet(net, prefix, "ipv6");
+function isPrivateAddress(ip) {
+  let a = String(ip).replace(/^\[|\]$/g, "").toLowerCase();
+  const mapped = a.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
+  if (mapped) a = mapped[1];
+  const v = isIP(a);
+  if (v === 4) return blocked.check(a, "ipv4");
+  if (v === 6) return blocked.check(a, "ipv6");
+  return true;
+}
+async function checkTarget(url, { lookup = dns2.promises.lookup } = {}) {
+  let u;
+  try {
+    u = new URL(url);
+  } catch {
+    throw new Error(`invalid url: ${url}`);
+  }
+  if (u.protocol !== "http:" && u.protocol !== "https:") throw new Error(`invalid url: ${url}`);
+  const host = u.hostname.replace(/^\[|\]$/g, "");
+  const addrs = isIP(host) ? [{ address: host }] : await lookup(host, { all: true });
+  if (!addrs.length || addrs.some((a) => isPrivateAddress(a.address))) throw new Error(`blocked private address: ${host}`);
+  return u;
+}
+function ruleRegex(path) {
+  const anchored = path.endsWith("$");
+  const body = (anchored ? path.slice(0, -1) : path).split("*").map((s) => s.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*");
+  return new RegExp("^" + body + (anchored ? "$" : ""));
+}
+function parseRobots(text, agent = AGENT) {
+  const groups = [];
+  let current = null;
+  let lastWasAgent = false;
+  for (const rawLine of String(text).slice(0, ROBOTS_MAX).split(/\r\n|\r|\n/)) {
+    const line2 = rawLine.replace(/#.*/, "").trim();
+    const m = line2.match(/^([A-Za-z-]+)\s*:\s*(.*)$/);
+    if (!m) continue;
+    const key = m[1].toLowerCase();
+    const value = m[2].trim();
+    if (key === "user-agent") {
+      if (!lastWasAgent) groups.push(current = { agents: [], rules: [] });
+      current.agents.push(value.toLowerCase());
+      lastWasAgent = true;
+    } else if ((key === "allow" || key === "disallow") && current) {
+      if (value) current.rules.push({ allow: key === "allow", path: value, re: ruleRegex(value) });
+      lastWasAgent = false;
+    } else {
+      lastWasAgent = false;
+    }
+  }
+  const name = agent.toLowerCase();
+  let chosen = groups.filter((g) => g.agents.includes(name));
+  if (!chosen.length) chosen = groups.filter((g) => g.agents.includes("*"));
+  const rules = chosen.flatMap((g) => g.rules);
+  return {
+    allows(path) {
+      let best = null;
+      for (const r of rules) {
+        if (!r.re.test(path)) continue;
+        if (!best || r.path.length > best.path.length || r.path.length === best.path.length && r.allow) best = r;
+      }
+      return best ? best.allow : true;
+    }
+  };
+}
+var robotsCache = /* @__PURE__ */ new Map();
+async function robotsAllows(url, { fetchImpl, ...net } = {}) {
+  const u = new URL(url);
+  let entry = robotsCache.get(u.origin);
+  if (!entry) {
+    entry = fetchText(`${u.origin}/robots.txt`, { fetchImpl, label: "robots.txt", ...net }).then(
+      (text) => parseRobots(text),
+      (e) => {
+        if (/\(HTTP 4\d\d\)/.test(e.message)) return { allows: () => true };
+        robotsCache.delete(u.origin);
+        return { allows: () => false };
+      }
+    );
+    robotsCache.set(u.origin, entry);
+  }
+  return (await entry).allows(u.pathname + u.search);
+}
+
+// server/capture.mjs
+var NEEDS_PLAYWRIGHT = 'page_capture needs Playwright: run "npm install -g playwright && npx playwright install chromium"';
+var TEXT_MAX = 2 * 1024 * 1024;
+var HTML_MAX = 5 * 1024 * 1024;
+var PRESETS = {
+  page: { viewport: { width: 1280, height: 900 }, fullPage: true, settleMs: 0 },
+  map: { viewport: { width: 1600, height: 1e3 }, fullPage: false, settleMs: 3e3 }
+};
+var globalRoot;
+function npmGlobalRoot() {
+  if (globalRoot === void 0) {
+    try {
+      globalRoot = execFileSync("npm", ["root", "-g"], { encoding: "utf8", timeout: 1e4, stdio: ["ignore", "pipe", "ignore"] }).trim() || null;
+    } catch {
+      globalRoot = null;
+    }
+  }
+  return globalRoot;
+}
+function playwrightBases() {
+  return [process.cwd(), ...(process.env.NODE_PATH ?? "").split(delimiter).filter(Boolean), npmGlobalRoot()].filter(Boolean);
+}
+async function loadPlaywright({ bases } = {}) {
+  if (!bases) {
+    try {
+      return await import("playwright");
+    } catch {
+    }
+  }
+  for (const base of bases ?? playwrightBases()) {
+    try {
+      return createRequire(join3(base, "noop.js"))("playwright");
+    } catch {
+    }
+  }
+  return null;
+}
+var cap = (s, max) => s.length > max ? [s.slice(0, max), true] : [s, false];
+async function capturePage({ url, preset = "page", playwright, lookup, fetchImpl, timeoutMs = 3e4, ...net }) {
+  const p = PRESETS[preset];
+  if (!p) throw new Error(`unknown preset: ${preset}`);
+  const u = await checkTarget(url, { lookup });
+  if (!await robotsAllows(u.href, { fetchImpl, ...net })) throw new Error(`robots.txt disallows ${u.href}`);
+  const pw = playwright === void 0 ? await loadPlaywright() : playwright;
+  if (!pw?.chromium) throw new Error(NEEDS_PLAYWRIGHT);
+  const browser = await pw.chromium.launch();
+  let timer;
+  try {
+    const work = (async () => {
+      const context = await browser.newContext({ userAgent: USER_AGENT, viewport: p.viewport });
+      const page = await context.newPage();
+      let blockedNav = null;
+      await page.route("**/*", async (route) => {
+        const req = route.request();
+        const reqUrl = req.url();
+        if (/^(data|blob):/i.test(reqUrl)) return route.continue();
+        try {
+          await checkTarget(reqUrl, { lookup });
+          return route.continue();
+        } catch (e) {
+          if (req.isNavigationRequest()) blockedNav ??= e;
+          return route.abort("blockedbyclient");
+        }
+      });
+      let resp;
+      try {
+        resp = await page.goto(u.href, { waitUntil: "load", timeout: timeoutMs });
+      } catch (e) {
+        throw blockedNav ?? e;
+      }
+      if (blockedNav) throw blockedNav;
+      if (p.settleMs) await page.waitForTimeout(p.settleMs);
+      const [title, rawHtml, rawText, screenshot] = [
+        await page.title(),
+        await page.content(),
+        await page.innerText("body").catch(() => ""),
+        await page.screenshot({ fullPage: p.fullPage, type: "png" })
+      ];
+      const [text, text_truncated] = cap(rawText ?? "", TEXT_MAX);
+      const [html, html_truncated] = cap(rawHtml ?? "", HTML_MAX);
+      return { url: u.href, final_url: page.url(), status: resp?.status?.() ?? null, title, text, html, screenshot, text_truncated, html_truncated };
+    })();
+    const timeout = new Promise((_r, rej) => {
+      timer = setTimeout(() => rej(new Error(`timeout capturing ${u.hostname}`)), timeoutMs);
+    });
+    work.catch(() => {
+    });
+    return await Promise.race([work, timeout]);
+  } finally {
+    clearTimeout(timer);
+    await browser.close().catch(() => {
+    });
+  }
+}
+
+// server/places.mjs
+var OSM_ATTRIBUTION = "Data \xA9 OpenStreetMap contributors, ODbL 1.0";
+async function geocode({ query, limit = 5, fetchImpl, ...net }) {
+  const q = String(query ?? "").trim();
+  if (!q || q.length > 300) throw new Error("invalid query");
+  const n = Math.min(Math.max(1, Math.trunc(Number(limit) || 5)), 5);
+  const params = new URLSearchParams({ q, format: "jsonv2", limit: String(n) });
+  const { data, raw } = await fetchJson(`https://nominatim.openstreetmap.org/search?${params}`, {
+    fetchImpl,
+    label: "nominatim",
+    ...net
+  });
+  if (!Array.isArray(data)) throw new Error("nominatim returned non-JSON");
+  const results = data.map((r) => ({
+    display_name: r.display_name,
+    lat: Number(r.lat),
+    lon: Number(r.lon),
+    category: r.category ?? r.class ?? null,
+    type: r.type ?? null,
+    osm_type: r.osm_type ?? null,
+    osm_id: r.osm_id ?? null,
+    boundingbox: (r.boundingbox ?? []).map(Number)
+  }));
+  return { query: q, count: results.length, results, attribution: OSM_ATTRIBUTION, raw };
+}
+
 // server/index.mjs
 var root = () => process.env.OSINT_ROOT || process.cwd();
 var caseArg = external_exports.string().describe("Case name: lowercase letters, digits, hyphens (e.g. acme-domains)");
@@ -21985,5 +22218,56 @@ lookupTool(
       summary: result.truncated ? `wayback: first ${result.count} captures of ${result.url} (${result.first}\u2013${result.last}); later captures not fetched` : `wayback: ${result.count} snapshots of ${result.url}${result.count ? ` (${result.first}\u2013${result.last})` : ""}`
     };
   }
+);
+lookupTool(
+  "geocode",
+  "Find places (cities, landmarks, buildings, features) via OpenStreetMap Nominatim, max 5 results. Places only: never a private individual's home. Saves the raw response as evidence.",
+  {
+    query: external_exports.string().describe("Place name or description, e.g. 'Amsterdam Centraal'"),
+    limit: external_exports.number().int().min(1).max(5).optional()
+  },
+  async ({ query, limit }) => {
+    const result = await geocode({ query, limit });
+    return {
+      result,
+      source: `https://nominatim.openstreetmap.org/search?${new URLSearchParams({ q: result.query, format: "jsonv2" })}`,
+      kind: "geocode",
+      summary: `nominatim: ${result.count} results for "${result.query}"`
+    };
+  }
+);
+function captureTool(name, preset, description) {
+  server.registerTool(
+    name,
+    { description, inputSchema: { case: caseArg, url: external_exports.string().describe("Public http(s) URL") } },
+    wrap(async ({ case: caseName, url }) => {
+      assertCaseName(caseName);
+      const r = await capturePage({ url, preset });
+      const save = (kind, content, ext, what) => saveEvidence({ root: root(), caseName, source: r.final_url, kind, summary: `${preset} ${what}: ${r.title || r.final_url}`, content, ext });
+      const text = await save(`${preset}-text`, r.text, "txt", "text");
+      const html = await save(`${preset}-html`, r.html, "html", "html");
+      const shot = await save("screenshot", r.screenshot, "png", "screenshot");
+      return {
+        url: r.url,
+        final_url: r.final_url,
+        status: r.status,
+        title: r.title,
+        excerpt: r.text.slice(0, 2e3),
+        text_truncated: r.text_truncated,
+        html_truncated: r.html_truncated,
+        evidence_ids: { text: text.id, html: html.id, screenshot: shot.id }
+      };
+    })
+  );
+}
+captureTool(
+  "page_capture",
+  "page",
+  "Capture a public web page with a fresh headless browser (no logins): text, HTML and full-page screenshot, saved as evidence. Refuses private addresses and pages robots.txt disallows. Needs Playwright."
+);
+captureTool(
+  "map_capture",
+  "map",
+  "Capture a public map or GIS viewer URL (1600x1000 viewport, waits for tiles): text, HTML and screenshot, saved as evidence. Same refusals as page_capture. Needs Playwright."
 );
 await server.connect(new StdioServerTransport());

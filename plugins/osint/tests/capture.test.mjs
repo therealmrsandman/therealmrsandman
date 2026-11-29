@@ -158,3 +158,20 @@ test("large text is capped", async () => {
 test("missing playwright", async () => {
   await assert.rejects(capturePage({ url: freshUrl(), playwright: null, lookup: pub, fetchImpl: robotsOk, minGapMs: 0 }), /needs Playwright/);
 });
+
+test("loadPlaywright finds a package in a global node_modules folder", async () => {
+  const { loadPlaywright, playwrightBases } = await import("../server/capture.mjs");
+  const { mkdtemp, mkdir, writeFile } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const root = join(await mkdtemp(join(tmpdir(), "osint-pw-")), "node_modules");
+  await mkdir(join(root, "playwright"), { recursive: true });
+  await writeFile(join(root, "playwright", "package.json"), '{"name":"playwright","main":"index.js"}');
+  await writeFile(join(root, "playwright", "index.js"), 'module.exports = { chromium: "fake-from-global" };');
+  const pw = await loadPlaywright({ bases: [root] });
+  assert.equal(pw?.chromium, "fake-from-global");
+  const bases = playwrightBases();
+  const { execFileSync } = await import("node:child_process");
+  const globalRoot = execFileSync("npm", ["root", "-g"], { encoding: "utf8" }).trim();
+  assert.ok(bases.includes(globalRoot), `npm root -g (${globalRoot}) missing from ${bases}`);
+});
