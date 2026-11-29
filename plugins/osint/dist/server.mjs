@@ -21886,7 +21886,7 @@ async function waybackSnapshots({ url, fetchImpl, limit = 50, ...net }) {
 // server/report.mjs
 import { writeFile as writeFile2, stat } from "node:fs/promises";
 import { join as join2 } from "node:path";
-var cell = (s) => String(s ?? "").replace(/\r\n|\r|\n/g, " ").replace(/\|/g, "\\|");
+var cell = (s) => String(s ?? "").replace(/\r\n|\r|\n/g, " ").replace(/\\/g, "\\\\").replace(/\|/g, "\\|");
 var line = (s) => String(s ?? "").replace(/\r\n|\r|\n/g, " ");
 async function exists(p) {
   try {
@@ -21920,7 +21920,7 @@ async function buildReport({ root: root2, caseName, title, findings = [], covere
     "## Findings",
     "",
     // Escape "[" in finding text so only the checked citations appended here look like citations.
-    ...findings.map((f, i) => `${i + 1}. ${line(f.text).replace(/\[/g, "\\[")} ${f.evidence.map((id) => `[${id}]`).join("")}`),
+    ...findings.map((f, i) => `${i + 1}. ${line(f.text).replace(/\\/g, "\\\\").replace(/\[/g, "\\[")} ${f.evidence.map((id) => `[${id}]`).join("")}`),
     "",
     "## Covered",
     "",

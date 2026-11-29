@@ -247,7 +247,7 @@ test("robots.txt of the final URL after a redirect is respected", async () => {
     },
   });
   const fetchImpl = async (u) =>
-    u.startsWith("https://landing-disallowed.test") ? new Response("User-agent: *\nDisallow: /") : new Response("", { status: 404 });
+    new URL(u).host === "landing-disallowed.test" ? new Response("User-agent: *\nDisallow: /") : new Response("", { status: 404 });
   await assert.rejects(
     capturePage({ url: freshUrl(), playwright: pw, fetchPinned: fakePinned(), lookup: pub, fetchImpl, minGapMs: 0 }),
     /robots\.txt disallows https:\/\/landing-disallowed\.test\/private/

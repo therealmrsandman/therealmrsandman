@@ -3,7 +3,8 @@ import { writeFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { caseDir, listEvidence } from "./evidence.mjs";
 
-const cell = (s) => String(s ?? "").replace(/\r\n|\r|\n/g, " ").replace(/\|/g, "\\|");
+// Escape backslashes first, so input like "a\\|b" cannot cancel the escape we add before "|" or "[".
+const cell = (s) => String(s ?? "").replace(/\r\n|\r|\n/g, " ").replace(/\\/g, "\\\\").replace(/\|/g, "\\|");
 const line = (s) => String(s ?? "").replace(/\r\n|\r|\n/g, " ");
 
 async function exists(p) {
@@ -44,7 +45,7 @@ export async function buildReport({ root, caseName, title, findings = [], covere
     "## Findings",
     "",
     // Escape "[" in finding text so only the checked citations appended here look like citations.
-    ...findings.map((f, i) => `${i + 1}. ${line(f.text).replace(/\[/g, "\\[")} ${f.evidence.map((id) => `[${id}]`).join("")}`),
+    ...findings.map((f, i) => `${i + 1}. ${line(f.text).replace(/\\/g, "\\\\").replace(/\[/g, "\\[")} ${f.evidence.map((id) => `[${id}]`).join("")}`),
     "",
     "## Covered",
     "",

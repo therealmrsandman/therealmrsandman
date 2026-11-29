@@ -78,3 +78,10 @@ test("finding text cannot carry unchecked citations", async () => {
   const { markdown } = await buildReport(args(root, { findings: [{ text: "X owns Y [e0042]", evidence: ["e0001"] }] }));
   assert.ok(markdown.includes("X owns Y \\[e0042] [e0001]"));
 });
+
+test("backslashes in input cannot undo the escaping", async () => {
+  const root = await seeded("a\\|b");
+  const { markdown } = await buildReport(args(root, { findings: [{ text: "x \\[e0042]", evidence: ["e0001"] }] }));
+  assert.ok(markdown.includes("| a\\\\\\|b |"), "table cell");
+  assert.ok(markdown.includes("x \\\\\\[e0042] [e0001]"), "finding");
+});
