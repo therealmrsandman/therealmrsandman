@@ -50,8 +50,9 @@ claude plugin validate plugins/<name>
 - token-efficiency-routing: `cd plugins/token-efficiency-routing && python3 -m py_compile scripts/*.py tests/*.py && python3 -B tests/test_hooks.py`
 
 `tools/check_plugins.py` (the `plugin-metadata` CI job) fails the build when
-any item above is missing or a `plugin.json` description differs from
-`marketplace.json`. The README table may word things more briefly, so it only
+any item above is missing, a `plugin.json` description differs from
+`marketplace.json`, or `tools/types/claude-code.d.ts` was written by a
+Claude Code version other than the one `tests.yml` pins. The README table may word things more briefly, so it only
 checks that each plugin has a row.
 
 `.githooks/pre-commit` runs the same check before every local commit. A

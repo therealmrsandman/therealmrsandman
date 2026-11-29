@@ -128,11 +128,12 @@ td code,.flow code{font-family:"Geist Mono",monospace;font-size:13px;color:light
       <li>Both plugins live under <span class="mono">plugins/</span>; the marketplace points at each.</li>
       <li>Each plugin carries its own tests: <span class="mono">claude plugin test</span> for token-meter, <span class="mono">tests/test_hooks.py</span> for the Python hooks.</li>
       <li>Work lands on <span class="mono">main</span> through pull requests from <span class="mono">claude/*</span> branches.</li>
+      <li><span class="mono">tools/check_plugins.py</span> runs in CI and before commits, so a plugin's metadata can't drift.</li>
     </ul>
   </div>
 </div></section>
 
-<section class="band tight"><div class="wrap"><p class="foot">Built from the files on this branch, 27 Nov 2026.</p></div></section>
+<section class="band tight"><div class="wrap"><p class="foot">Built from the files on this branch, 29 Nov 2026.</p></div></section>
 
 <script>
 {
@@ -161,12 +162,14 @@ const T = {
   }
 };
 const WS = [
-  ['.claude/', 'project config', [['settings.json','enables both plugins; subagents default to Haiku'],['memory.md','## lessons and ## state, read by the hooks',1]]],
+  ['.claude/', 'project config', [['settings.json','enables both plugins, allowlist, SessionStart hook; subagents default to Haiku'],['memory.md','## lessons and ## state, read by the routing hooks',1],['hooks/session-start.sh','enables .githooks; place for cloud-session installs'],['skills/plugin-checklist/','what to update when a plugin changes']]],
+  ['.githooks/', 'git hooks', [['pre-commit','runs tools/check_plugins.py before commits that touch plugin metadata']]],
   ['wiki/', 'project knowledge base', [['index.md','table of contents'],['log.md','dated changes'],['entities/','token-meter, register-hooks, token-thrift, token-efficiency-routing, ci'],['concepts/','context-budget'],['decisions/','read-before-edit']]],
-  ['.github/workflows/', 'CI', [['tests.yml','runs both plugins\' tests and the dashboard test on every PR',1],['cleanup-branches.yml','weekly: deletes finished claude/ branches']]],
+  ['.github/workflows/', 'CI', [['tests.yml','plugin metadata, both plugins\' tests, type check and the dashboard test on every PR',1],['codeql.yml','CodeQL scan of actions, JavaScript/TypeScript and Python'],['tag-plugins.yml','tags <name>--v<version> when a plugin.json version changes on main'],['cleanup-branches.yml','weekly: deletes finished claude/ branches']]],
   ['docs/', 'task list and this map', [['TASKS.md','task list'],['repo-map.html','this map']]],
+  ['tools/', 'repo checks', [['check_plugins.py','fails if plugin metadata or the types copy is out of sync',1],['types/claude-code.d.ts','plugin API types from the pinned CLI, for the type check'],['tsconfig.token-meter.json','tsc config for token-meter in CI']]],
   ['tools/dashboard/', 'productivity dashboard', [['dashboard.html','single-page task dashboard'],['dashboard-editors.test.js','regression test (Playwright)']]],
-  ['repo root', 'profile and workspace', [['README.md','GitHub profile intro'],['LICENSE · .gitignore','MIT; ignores stats files and .claude/worktrees/']]]
+  ['repo root', 'profile and workspace', [['README.md','GitHub profile intro'],['CONTRIBUTING.md','no PRs; tips via issues and discussions'],['LICENSE · .gitignore','MIT; ignores stats files and .claude/worktrees/']]]
 ];
 // Plugin file counts come from the lists in T, so the meter and the map always agree.
 const files = name => T[name].dirs.reduce((a, d) => a + d[1].length, 0);

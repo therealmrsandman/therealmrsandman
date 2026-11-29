@@ -11,6 +11,8 @@ Checks every directory under plugins/ against the plugin-checklist skill
   and the same description as plugin.json
 - the root README.md links it in the plugin table
 - .github/workflows/tests.yml runs `claude plugin validate plugins/<name>`
+- tools/types/claude-code.d.ts was written by the Claude Code version that
+  tests.yml pins
 
 Also fails on marketplace entries or README rows for plugins that don't exist.
 Run from the repository root: python3 tools/check_plugins.py
@@ -74,6 +76,23 @@ def main():
             errors.append(f"{name}: no row in the root README.md plugin table")
         if not re.search(rf"claude plugin validate plugins/{re.escape(name)}\s*$", workflow, re.M):
             errors.append(f"{name}: tests.yml doesn't run 'claude plugin validate plugins/{name}'")
+
+    pin = re.search(r"@anthropic-ai/claude-code@(\S+)", workflow)
+    types_path = ROOT / "tools" / "types" / "claude-code.d.ts"
+    try:
+        first_line = types_path.read_text(encoding="utf-8").split("\n", 1)[0]
+    except FileNotFoundError:
+        first_line = ""
+    written = re.match(r"// Written by Claude Code (\S+?)\.?$", first_line)
+    if not pin:
+        errors.append("tests.yml doesn't pin @anthropic-ai/claude-code@<version>")
+    elif not written:
+        errors.append(f"{types_path.relative_to(ROOT)}: missing, or its first line doesn't name the Claude Code version")
+    elif written.group(1) != pin.group(1):
+        errors.append(
+            f"{types_path.relative_to(ROOT)} is from Claude Code {written.group(1)}, "
+            f"but tests.yml pins {pin.group(1)}: refresh it (see the plugin-checklist skill)"
+        )
 
     for extra in sorted((set(entries) - names) - {None}):
         errors.append(f"{extra}: in marketplace.json but plugins/{extra} doesn't exist")
