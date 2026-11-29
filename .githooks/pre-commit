@@ -4,7 +4,7 @@
 # Skip once (not recommended):  git commit --no-verify
 
 # Only check when the commit touches files the check reads.
-git diff --cached --name-only | grep -qE '^(plugins/|\.claude-plugin/|README\.md$|\.github/workflows/tests\.yml$)' || exit 0
+git diff --cached --name-only | grep -qE '^(plugins/|\.claude-plugin/|README\.md$|\.github/workflows/tests\.yml$|tools/types/|tools/check_plugins\.py$)' || exit 0
 
 root=$(git rev-parse --show-toplevel)
 python3 "$root/tools/check_plugins.py" || {
