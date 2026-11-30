@@ -1,2002 +1,2002 @@
 [
 {
 "id": 1,
-"text": "Please add offline mode"
+"text": "I've been a customer 5 years and you just doubled my price with no heads up. unacceptable!!"
 },
 {
 "id": 2,
-"text": "Refund request for Pro plan"
+"text": "Dropdown for assignee lists people who left a year ago and misses the new hires"
 },
 {
 "id": 3,
-"text": "Allow bulk actions in Reports"
+"text": "Why the hell does closing a task also archive the whole project?? Did you ship something broken"
 },
 {
 "id": 4,
-"text": "Reports page returns a 500 error"
+"text": "Hey, my account locked after 3 tries but the unlock email never came"
 },
 {
 "id": 5,
-"text": "App freezes when using Export"
+"text": "Looks like when I paste from Word the formatting goes insane, huge fonts everywhere"
 },
 {
 "id": 6,
-"text": "Need a tax receipt for May"
+"text": "How can we see changes made to a task over time? An actual history with diffs, not just \"updated\"."
 },
 {
 "id": 7,
-"text": "Pro-rated charge unclear after switching to Annual"
+"text": "Task templates with checklists that can be inserted by a slash command in the editor"
 },
 {
 "id": 8,
-"text": "Refund request for Team plan"
+"text": "Do you have anything like a burn up chart? Our client loves them."
 },
 {
 "id": 9,
-"text": "App freezes when using Upload"
+"text": "Wrong company name on the paperwork you sent me. It must say Brightloom GmbH not Brightloom Ltd."
 },
 {
 "id": 10,
-"text": "Would love SSO in the mobile app"
+"text": "Hi, I'd like the annual receipt sent every year automatically to my accountant's address. Setting?"
 },
 {
 "id": 11,
-"text": "Export shows a blank screen on Safari"
+"text": "Daily summary of overdue items on Slack, please; not just email."
 },
 {
 "id": 12,
-"text": "Need a tax receipt for June"
+"text": "Hi, can I get a copy of my payment history as a CSV? Our finance team doesn't want PDFs."
 },
 {
 "id": 13,
-"text": "Search page returns a 500 error"
+"text": "Thanks for the fast reply yesterday, but the issue came back after the reboot: my sidebar width resets to minimum."
 },
 {
 "id": 14,
-"text": "Card declined but money taken"
+"text": "lol your app doesnt have a calendar view for tasks?? how do I see my month"
 },
 {
 "id": 15,
-"text": "Can't update billing email"
+"text": "I get logged out of the desktop app and the web at same time, annoying"
 },
 {
 "id": 16,
-"text": "Integrate Dashboard with Slack"
+"text": "what about a read-aloud mode for task descriptions?"
 },
 {
 "id": 17,
-"text": "Notifications for Upload never arrive"
+"text": "You guys sent a \"final notice\" email even though my payment cleared in October. Kinda scary tbh"
 },
 {
 "id": 18,
-"text": "Export button crashes the app"
+"text": "dark theme with true black for OLED"
 },
 {
 "id": 19,
-"text": "Would love a public API in the mobile app"
+"text": "SAVE BUTTON DOES NOTHING. i typed 20 min of notes and lost it all 😤"
 },
 {
 "id": 20,
-"text": "Support dark mode for teams"
+"text": "Printing a board a board in a nice layout? Meeting in the morning, boss wants paper"
 },
 {
 "id": 21,
-"text": "Would love SSO in the mobile app"
+"text": "how about templates for entire projects, not only tasks"
 },
 {
 "id": 22,
-"text": "Card declined but money taken"
+"text": "The read-only guests can edit tasks. Seriously? Fix this asap"
 },
 {
 "id": 23,
-"text": "Invoice shows wrong address"
+"text": "Pricing aside, can I have more than 5 automations on Starter? We need ~15"
 },
 {
 "id": 24,
-"text": "Card declined but money taken"
+"text": "Hello. I use screen reader. The \"new task\" dialog does not announce anything and focus goes behind it."
 },
 {
 "id": 25,
-"text": "Integrate Upload with Slack"
+"text": "Is an iPad app planned or just the phone one stretched out?"
 },
 {
 "id": 26,
-"text": "Allow bulk actions in Reports"
+"text": "can i put a task on hold without deleting it, like a \"someday\" pile"
 },
 {
 "id": 27,
-"text": "Card declined but money taken"
+"text": "Hi! Love the product. Just curious whether non-profits qualify for a lower tier?"
 },
 {
 "id": 28,
-"text": "Reports loses changes after save"
+"text": "I need a way to bulk-change due dates by +1 week for 80 tasks when a project slips"
 },
 {
 "id": 29,
-"text": "Integrate Export with Slack"
+"text": "We are 200 people and the permission model is too coarse. I want a role that can comment but not create tasks."
 },
 {
 "id": 30,
-"text": "Integrate Reports with Slack"
+"text": "subtasks of subtasks, is that possible? I need at least 3 levels"
 },
 {
 "id": 31,
-"text": "Add keyboard shortcuts for Upload"
+"text": "filter by label shows tasks that don't have the label"
 },
 {
 "id": 32,
-"text": "Card declined but money taken"
+"text": "Does this look right? \"Invalid date\" in the Created column for everything since the migration"
 },
 {
 "id": 33,
-"text": "Export page returns a 500 error"
+"text": "Looking for a way to approve tasks before they move to Done, like a gate. Something like that exists?"
 },
 {
 "id": 34,
-"text": "Please add two-factor auth"
+"text": "Your Zapier integration isn't triggering anymore, haven't changed a thing on our side, last ran 6 Nov"
 },
 {
 "id": 35,
-"text": "Pro-rated charge unclear after switching to Team"
+"text": "The CSV export has the header row repeated every 50 lines."
 },
 {
 "id": 36,
-"text": "App freezes when using Upload"
+"text": "ENTERPRISE renewal: please confirm that the pricing from our signed order form is honoured and not the new list one."
 },
 {
 "id": 37,
-"text": "Charged twice for May"
+"text": "Dates are showing a day earlier than what I typed in the due field."
 },
 {
 "id": 38,
-"text": "Support dark mode for teams"
+"text": "Dark mode makes the text invisible on the settings page (dark grey on black)"
 },
 {
 "id": 39,
-"text": "Support a public API for teams"
+"text": "Quoting from email: \"your payment of $0.00 has been processed\". ??? ok"
 },
 {
 "id": 40,
-"text": "Refund request for Annual plan"
+"text": "Imports from CSV put every row in one column. Used comma, semicolon, tried both."
 },
 {
 "id": 41,
-"text": "Reports page returns a 500 error"
+"text": "Paid for 12 months and the app says my subscription expires in 2 months. Math doesn't work."
 },
 {
 "id": 42,
-"text": "App freezes when using Login"
+"text": "We run on Apple Silicon only machines and want a native build"
 },
 {
 "id": 43,
-"text": "Card declined but money taken"
+"text": "App unresponsive after adding the 51st column to a table view. Reproducible."
 },
 {
 "id": 44,
-"text": "Login page returns a 500 error"
+"text": "Anyone there? my renewal email says 588 but I only agreed to 480"
 },
 {
 "id": 45,
-"text": "Allow bulk actions in Export"
+"text": "we are a registered nonprofit and sales tax still shows on our total even though we sent the exempt certificate in march"
 },
 {
 "id": 46,
-"text": "Allow bulk actions in Search"
+"text": "i think i got billed in the wrong currency. GBP vs USD. Maybe my fault, can you check?"
 },
 {
 "id": 47,
-"text": "Export page returns a 500 error"
+"text": "time tracking inside the app would be so useful, I use a separate timer now"
 },
 {
 "id": 48,
-"text": "Typo on the Search settings screen"
+"text": "Color the whole row the whole row by status in list view."
 },
 {
 "id": 49,
-"text": "Export page returns a 500 error"
+"text": "hello is it possible to send automated weekly status reports to stakeholders? I do it by hand every Friday"
 },
 {
 "id": 50,
-"text": "Support two-factor auth for teams"
+"text": "switching from from monthly to yearly and does the discount apply right away or next cycle"
 },
 {
 "id": 51,
-"text": "Charged twice for May"
+"text": "Share a task link that expires after a week."
 },
 {
 "id": 52,
-"text": "Refund request for Starter plan"
+"text": "nothing in my account shows next payment date. Is it hidden?"
 },
 {
 "id": 53,
-"text": "Invoice shows wrong VAT"
+"text": "Can I pay by bank transfer instead of card. Our finance dept doesn't allow cards."
 },
 {
 "id": 54,
-"text": "Add keyboard shortcuts for Export"
+"text": "App wipes my draft whenever I switch tabs for a few seconds"
 },
 {
 "id": 55,
-"text": "Can't update billing email"
+"text": "Spellcheck in the editor in other languages than english (polish)"
 },
 {
 "id": 56,
-"text": "Charged twice for April"
+"text": "Opened a task and it shows someone else's description!!! Privacy problem?? pls check asap"
 },
 {
 "id": 57,
-"text": "Upload loses changes after save"
+"text": "could be good to have a trash for projects too"
 },
 {
 "id": 58,
-"text": "Would love offline mode in the mobile app"
+"text": "emoji in task names turn into ?? after refresh"
 },
 {
 "id": 59,
-"text": "Upload shows a blank screen on Safari"
+"text": "Ran the import twice by mistake and now I can't delete the duplicates, the button is grey"
 },
 {
 "id": 60,
-"text": "Integrate Export with Slack"
+"text": "could tasks have a little attachment-count badge on cards, thanks!"
 },
 {
 "id": 61,
-"text": "Notifications for Login never arrive"
+"text": "ENTERPRISE team here, requesting IP allowlisting for the admin console"
 },
 {
 "id": 62,
-"text": "Integrate Login with Slack"
+"text": "Fix your search!!!"
 },
 {
 "id": 63,
-"text": "Pro-rated charge unclear after switching to Team"
+"text": "When 2 people drag cards at the same moment, one of them vanishes. Lost a customer card this way."
 },
 {
 "id": 64,
-"text": "Please add a public API"
+"text": "i can not log in since they changed the new design, button gray"
 },
 {
 "id": 65,
-"text": "Would love a public API in the mobile app"
+"text": "need a mobile widget. also a watch app. ok maybe just the widget"
 },
 {
 "id": 66,
-"text": "Typo on the Reports settings screen"
+"text": "ability to set a task as \"milestone\" so it appears bold on timeline"
 },
 {
 "id": 67,
-"text": "Would love SSO in the mobile app"
+"text": "mark tasks as private to myself within a shared project"
 },
 {
 "id": 68,
-"text": "Charged twice for March"
+"text": "upload bar goes to 99% and just sits there"
 },
 {
 "id": 69,
-"text": "Search loses changes after save"
+"text": "Please send me last year's statements, all twelve months, thx"
 },
 {
 "id": 70,
-"text": "Add keyboard shortcuts for Search"
+"text": "Server returned 504 when I generate the monthly report. Happens on Business and also on my test free account."
 },
 {
 "id": 71,
-"text": "Integrate Search with Slack"
+"text": "Users I removed from the workspace still get email digests from it!"
 },
 {
 "id": 72,
-"text": "Allow bulk actions in Login"
+"text": "Please let us import from Asana with the comments, not only titles"
 },
 {
 "id": 73,
-"text": "Integrate Search with Slack"
+"text": "the timer keeps running after I press stop, found 14 hours logged on a task from last night"
 },
 {
 "id": 74,
-"text": "Typo on the Export settings screen"
+"text": "Does tallybird integrate with Google Calendar two-way? Mine only shows one direction"
 },
 {
 "id": 75,
-"text": "Export page returns a 500 error"
+"text": "Who authorized the seats upgrade?? We went from 5 to 8 users and nobody on my team asked for that"
 },
 {
 "id": 76,
-"text": "Card declined but money taken"
+"text": "Sir please make option to change font size"
 },
 {
 "id": 77,
-"text": "App freezes when using Dashboard"
+"text": "no way to attach a task to two projects at once?? every other tool does this"
 },
 {
 "id": 78,
-"text": "Add keyboard shortcuts for Upload"
+"text": "Buddy, give us column resizing in table view"
 },
 {
 "id": 79,
-"text": "Typo on the Upload settings screen"
+"text": "Why is my dashboard empty. all numbers 0. data is there"
 },
 {
 "id": 80,
-"text": "Dashboard button crashes the app"
+"text": "Task numbering that I can customize with a prefix e.g. WEB-12"
 },
 {
 "id": 81,
-"text": "Can't update billing email"
+"text": "is the discount for yearly 20 or 25 percent? your site says both in different places"
 },
 {
 "id": 82,
-"text": "Refund request for Team plan"
+"text": "my password reset worked but the new password isn't accepted unless i use the old one"
 },
 {
 "id": 83,
-"text": "App freezes when using Dashboard"
+"text": "One of our users left, I removed him, but the seat count on my next payment still shows the old number"
 },
 {
 "id": 84,
-"text": "App freezes when using Login"
+"text": "I think a comparison of two time periods in the reports would be useful"
 },
 {
 "id": 85,
-"text": "Search page returns a 500 error"
+"text": "the undo ctrl+z undoes the wrong thing, it reverts my last 3 edits at once"
 },
 {
 "id": 86,
-"text": "Support a public API for teams"
+"text": "Clicking \"assign to me\" assigns it to the previous person I looked at."
 },
 {
 "id": 87,
-"text": "Can't update billing email"
+"text": "can't remember my plan lol, what am I paying every month"
 },
 {
 "id": 88,
-"text": "Please add CSV import"
+"text": "integration with GitHub so that a merged PR closes the task"
 },
 {
 "id": 89,
-"text": "Add keyboard shortcuts for Export"
+"text": "Why is the \"Team\" plan listed at per seat but my total looks like a flat number"
 },
 {
 "id": 90,
-"text": "Add keyboard shortcuts for Reports"
+"text": "heeey the checkmark animation plays but the task isn't really completed, reload and it's open again"
 },
 {
 "id": 91,
-"text": "Charged twice for May"
+"text": "customisable dashboards where I choose which widgets, currently fixed"
 },
 {
 "id": 92,
-"text": "Would love CSV import in the mobile app"
+"text": "Quote needed for 40 seats with annual commitment?"
 },
 {
 "id": 93,
-"text": "Integrate Login with Slack"
+"text": "Switch the billing email the billing email to finance@ at our domain — but the field is greyed out for me"
 },
 {
 "id": 94,
-"text": "Notifications for Login never arrive"
+"text": "Sorry for the long message. The thing is, the comment box will not let me type the @ symbol on my German keyboard layout. It works in the other apps."
 },
 {
 "id": 95,
-"text": "Typo on the Search settings screen"
+"text": "Getting \"payment method declined\" at your checkout but the same card works everywhere else, so what is going on"
 },
 {
 "id": 96,
-"text": "Allow bulk actions in Upload"
+"text": "Cross-project search with saved filters shared with the team"
 },
 {
 "id": 97,
-"text": "Login page returns a 500 error"
+"text": "Upload fails w/ \"network error\" only on office wifi. Home is fine. IT says nothing is blocked."
 },
 {
 "id": 98,
-"text": "Notifications for Reports never arrive"
+"text": "Text got duplicated in my doc when two of us typed at the same time, big blocks repeated"
 },
 {
 "id": 99,
-"text": "Notifications for Dashboard never arrive"
+"text": "Why would a free account receive a payment reminder?"
 },
 {
 "id": 100,
-"text": "Refund request for Team plan"
+"text": "update card on file? old one expired and I don't see where to type the new number"
 },
 {
 "id": 101,
-"text": "Allow bulk actions in Upload"
+"text": "Trying to buy gift subscription for my team lead, is that a thing?"
 },
 {
 "id": 102,
-"text": "Allow bulk actions in Upload"
+"text": "i keep wanting a way to merge two projects into one. there's only delete and copy"
 },
 {
 "id": 103,
-"text": "Reports page returns a 500 error"
+"text": "It is not possible to type in the description anymore, text cursor is there but keys do nothing, only on Edge"
 },
 {
 "id": 104,
-"text": "Support offline mode for teams"
+"text": "My account manager mentioned an \"AI summary\" for long threads. Is it live yet and what plan?"
 },
 {
 "id": 105,
-"text": "Allow bulk actions in Search"
+"text": "checklist items reorder themselves randomly on reload"
 },
 {
 "id": 106,
-"text": "Coupon SPRING10 not applied"
+"text": "Need proforma invoice before payment? Our bank needs it first to wire."
 },
 {
 "id": 107,
-"text": "Login loses changes after save"
+"text": "Add a \"blocked\" flag, please!!"
 },
 {
 "id": 108,
-"text": "Upload shows a blank screen on Safari"
+"text": "Cant press the confirm button on the modal, it is behind the footer on small laptop screens"
 },
 {
 "id": 109,
-"text": "Refund request for Starter plan"
+"text": "Mentions of a whole team, like @design, instead of each name."
 },
 {
 "id": 110,
-"text": "Invoice shows wrong VAT"
+"text": "lost access the moment my card failed even though your site promised a grace period of 7 days"
 },
 {
 "id": 111,
-"text": "Notifications for Upload never arrive"
+"text": "Why doesn't the free plan allow even ONE custom field. Just one. Come on."
 },
 {
 "id": 112,
-"text": "App freezes when using Search"
+"text": "Annual plan: can I switch seats mid-year and pay only the difference?"
 },
 {
 "id": 113,
-"text": "Please add SSO"
+"text": "could someone explain what \"overage\" means on my statement, I have never exceeded anything"
 },
 {
 "id": 114,
-"text": "Pro-rated charge unclear after switching to Starter"
+"text": "We switched legal entity names. How do we change what's printed on past receipts?"
 },
 {
 "id": 115,
-"text": "Would love offline mode in the mobile app"
+"text": "can my employer pay for this directly? They want a form to fill, W-9 or something"
 },
 {
 "id": 116,
-"text": "Add keyboard shortcuts for Search"
+"text": "Honestly I just want a \"copy link to this comment\" option. Every other tool has it."
 },
 {
 "id": 117,
-"text": "Coupon SPRING10 not applied"
+"text": "Dispute filed with my bank for the 79 charge. Posting here as courtesy so you can respond."
 },
 {
 "id": 118,
-"text": "Allow bulk actions in Reports"
+"text": "Template gallery loads blank. Console says something about a CORS policy if that helps."
 },
 {
 "id": 119,
-"text": "Integrate Login with Slack"
+"text": "Hi! I'd love to be able to assign one task to multiple people. Right now I have to duplicate it."
 },
 {
 "id": 120,
-"text": "Search loses changes after save"
+"text": "we want to embed a board in our wiki page. any embed code?"
 },
 {
 "id": 121,
-"text": "Allow bulk actions in Search"
+"text": "sent you my tax exemption doc twice via the form, nothing happens, still being taxed"
 },
 {
 "id": 122,
-"text": "Add keyboard shortcuts for Dashboard"
+"text": "Multiple workspaces under one login without having to log out and in. I have 5 clients."
 },
 {
 "id": 123,
-"text": "Upload button crashes the app"
+"text": "paid. app still says \"free plan\"."
 },
 {
 "id": 124,
-"text": "Invoice shows wrong currency"
+"text": "Unable to attach files bigger than about 5 MB, even though my plan says 100 MB"
 },
 {
 "id": 125,
-"text": "Typo on the Upload settings screen"
+"text": "need to share just a filtered view with an external partner, not the entire project"
 },
 {
 "id": 126,
-"text": "Pro-rated charge unclear after switching to Starter"
+"text": "A \"focus mode\" hiding everything but the one task I'm on"
 },
 {
 "id": 127,
-"text": "Notifications for Upload never arrive"
+"text": "Hi, I paid for Business but the admin panel says \"Feature unavailable on your plan\" for user roles. Could be a glitch, tried logging out and in."
 },
 {
 "id": 128,
-"text": "Coupon SPRING10 not applied"
+"text": "Hello, could you tell me when my annual plan renews? I can't find the date anywhere in settings."
 },
 {
 "id": 129,
-"text": "Invoice shows wrong currency"
+"text": "My team can see a private project that I never shared. Whaaat"
 },
 {
 "id": 130,
-"text": "Can't update billing email"
+"text": "Hi, I think there is a mistake on my last statement. The VAT percent is 21 and we are in a country where it's 19."
 },
 {
 "id": 131,
-"text": "Would love a public API in the mobile app"
+"text": "Hi team, I downgraded to Starter on the 3rd but the money still left my account on the 10th. Can someone look at it."
 },
 {
 "id": 132,
-"text": "Pro-rated charge unclear after switching to Team"
+"text": "Discount code expired yesterday and I only saw the email today. Any chance you extend it just for me? 🙏"
 },
 {
 "id": 133,
-"text": "Would love a public API in the mobile app"
+"text": "search returns nothing even for words i know exist in my tasks"
 },
 {
 "id": 134,
-"text": "Integrate Upload with Slack"
+"text": "guest access with only view rights to ONE project. you have workspace-level guests only"
 },
 {
 "id": 135,
-"text": "Allow bulk actions in Reports"
+"text": "I think someone is using my account to buy stuff. Can you freeze payments until I reset my password"
 },
 {
 "id": 136,
-"text": "Integrate Reports with Slack"
+"text": "Sales tax on a digital service in my state? Seems off to me, can someone verify"
 },
 {
 "id": 137,
-"text": "Integrate Search with Slack"
+"text": "Login page won't accept my password with a plus sign in it"
 },
 {
 "id": 138,
-"text": "Would love dark mode in the mobile app"
+"text": "we got double taxed (state + city?) can u check"
 },
 {
 "id": 139,
-"text": "Support CSV import for teams"
+"text": "Option to disable the confetti animation, my coworker has a seizure condition"
 },
 {
 "id": 140,
-"text": "Add keyboard shortcuts for Login"
+"text": "hola, me cobraron en euros pero mi cuenta es en dolares, por que?"
 },
 {
 "id": 141,
-"text": "Search loses changes after save"
+"text": "It crashes. Every time. When I click Reports. Windows 11, latest chrome."
 },
 {
 "id": 142,
-"text": "Would love offline mode in the mobile app"
+"text": "Got a bill for 0 dollars and 0 cents, but it's marked overdue. weird."
 },
 {
 "id": 143,
-"text": "Can't update billing email"
+"text": "can't believe there's no way to see my next cost before I hit confirm on adding seats, I was stung twice already"
 },
 {
 "id": 144,
-"text": "App freezes when using Login"
+"text": "want auto-translate of my UI into portugues, now it's only brazil"
 },
 {
 "id": 145,
-"text": "Add keyboard shortcuts for Login"
+"text": "my users in Japan want vertical text. idk if anyone else wants it"
 },
 {
 "id": 146,
-"text": "Add keyboard shortcuts for Search"
+"text": "Formula columns return blanks when the referenced cell has a percent sign"
 },
 {
 "id": 147,
-"text": "Would love CSV import in the mobile app"
+"text": "hey the profile photo upload spins and then does nothing. jpg 400kb"
 },
 {
 "id": 148,
-"text": "Allow bulk actions in Login"
+"text": "the burndown graph goes negative"
 },
 {
 "id": 149,
-"text": "Integrate Dashboard with Slack"
+"text": "Notifications arrive 3 hours late, sometimes twice."
 },
 {
 "id": 150,
-"text": "Card declined but money taken"
+"text": "Keep getting emails for tasks I unfollowed"
 },
 {
 "id": 151,
-"text": "Pro-rated charge unclear after switching to Pro"
+"text": "Weird thing: my avatar changed to some other person's photo. Did someone hack me?"
 },
 {
 "id": 152,
-"text": "Add keyboard shortcuts for Upload"
+"text": "Please remove the old billing contact john@ from the account, he left. Replace with me."
 },
 {
 "id": 153,
-"text": "Support offline mode for teams"
+"text": "can't scroll on the mobile web version, page is stuck"
 },
 {
 "id": 154,
-"text": "Coupon WELCOME not applied"
+"text": "We need SAML. Our security team won't approve anything without it. Is it on your roadmap or should we look elsewhere?"
 },
 {
 "id": 155,
-"text": "Coupon SPRING10 not applied"
+"text": "There's no way to set a budget per project, how do you folks manage costs?"
 },
 {
 "id": 156,
-"text": "Notifications for Upload never arrive"
+"text": "Typing in the title field triggers search shortcuts"
 },
 {
 "id": 157,
-"text": "Typo on the Search settings screen"
+"text": "Custom statuses per project. Right now it's the same four for all and we have different workflows."
 },
 {
 "id": 158,
-"text": "Add keyboard shortcuts for Export"
+"text": "need a receipt for my accountant with our company VAT number on it"
 },
 {
 "id": 159,
-"text": "Please add CSV import"
+"text": "coupon SPRING20 says invalid, it was in your newsletter yesterday"
 },
 {
 "id": 160,
-"text": "Integrate Dashboard with Slack"
+"text": "Wish: a button to pin important comments to the top of the task."
 },
 {
 "id": 161,
-"text": "Allow bulk actions in Reports"
+"text": "Why was my coupon removed after I added a seat?"
 },
 {
 "id": 162,
-"text": "Would love CSV import in the mobile app"
+"text": "quarterly payment option exist?"
 },
 {
 "id": 163,
-"text": "Dashboard button crashes the app"
+"text": "can I sort comments newest first"
 },
 {
 "id": 164,
-"text": "Export loses changes after save"
+"text": "Would be cool if the app showed the weather lol. Joking. But a world clock for distributed teams, yes!"
 },
 {
 "id": 165,
-"text": "Integrate Search with Slack"
+"text": "paying with a prepaid card, it keeps failing with 'not supported' - which cards do you accept"
 },
 {
 "id": 166,
-"text": "Login page returns a 500 error"
+"text": "Android widget stopped updating, shows last week's tasks"
 },
 {
 "id": 167,
-"text": "Dashboard button crashes the app"
+"text": "Percent-complete on a task manually, rather than only done / not done."
 },
 {
 "id": 168,
-"text": "Support a public API for teams"
+"text": "Hello, I wonder whether there might possibly be an option to attach a voice message?"
 },
 {
 "id": 169,
-"text": "Refund request for Team plan"
+"text": "the \"forgot password\" email link says expired the moment I click it"
 },
 {
 "id": 170,
-"text": "Coupon WELCOME not applied"
+"text": "Ctrl+F in the app is hijacked and I can't search the page text anymore."
 },
 {
 "id": 171,
-"text": "Please add CSV import"
+"text": "trial -> paid happened on day 14 but your site says 30 days trial"
 },
 {
 "id": 172,
-"text": "Invoice shows wrong VAT"
+"text": "extra 8 euros appeared on my statement. what is this?"
 },
 {
 "id": 173,
-"text": "Refund request for Starter plan"
+"text": "Sorting by priority puts High below Low."
 },
 {
 "id": 174,
-"text": "Notifications for Login never arrive"
+"text": "Allow different currencies per project for budget tracking"
 },
 {
 "id": 175,
-"text": "Dashboard loses changes after save"
+"text": "Sync stuck on \"connecting...\" for hours; desktop app only, web works"
 },
 {
 "id": 176,
-"text": "Can't update billing email"
+"text": "cant find where to add a PO number, our procurement needs it on everything"
 },
 {
 "id": 177,
-"text": "Invoice shows wrong address"
+"text": "Webhook to Slack posts the same message 5 times"
 },
 {
 "id": 178,
-"text": "Notifications for Reports never arrive"
+"text": "I clicked delete on one comment and it deleted the whole thread"
 },
 {
 "id": 179,
-"text": "Add keyboard shortcuts for Dashboard"
+"text": "Wrong person gets credit for completing tasks, always the admin"
 },
 {
 "id": 180,
-"text": "Upload shows a blank screen on Safari"
+"text": "Are the prices on the website tax inclusive for Canada?"
 },
 {
 "id": 181,
-"text": "App freezes when using Export"
+"text": "Our CFO is asking why the amount went up 12% since last quarter. Was there a price change nobody told us about?"
 },
 {
 "id": 182,
-"text": "Login button crashes the app"
+"text": "the mobile app can't do bulk actions, seriously?"
 },
 {
 "id": 183,
-"text": "Would love offline mode in the mobile app"
+"text": "Mobile: pull to refresh triggers while I scroll up through a long list, so annoying"
 },
 {
 "id": 184,
-"text": "Coupon EDU20 not applied"
+"text": "Public API for time entries? Looking to build a dashboard."
 },
 {
 "id": 185,
-"text": "Can't update billing email"
+"text": "i keep getting emails saying payment failed but I updated my card yesterday and it should work!!"
 },
 {
 "id": 186,
-"text": "Notifications for Login never arrive"
+"text": "tried to log in with google, got 403 page with nothing else"
 },
 {
 "id": 187,
-"text": "Allow bulk actions in Upload"
+"text": "Image previews just show a grey box"
 },
 {
 "id": 188,
-"text": "App freezes when using Login"
+"text": "Can't invite my colleague. The invite email never arrives, checked spam, tried 3 addresses"
 },
 {
 "id": 189,
-"text": "Login button crashes the app"
+"text": "unexpected 39.99 - what for?"
 },
 {
 "id": 190,
-"text": "Upload shows a blank screen on Safari"
+"text": "Let us choose the first day of week please"
 },
 {
 "id": 191,
-"text": "Typo on the Login settings screen"
+"text": "whenever I drag a card to the done column it jumps back after a second"
 },
 {
 "id": 192,
-"text": "Please add a public API"
+"text": "pls cancel auto renew before friday, i do not want to pay for another year"
 },
 {
 "id": 193,
-"text": "Upload shows a blank screen on Safari"
+"text": "What payment info do you store on your side? Our security team asks."
 },
 {
 "id": 194,
-"text": "Coupon SPRING10 not applied"
+"text": "Attachments show as 0 bytes after upload. They open fine on the sender's side though."
 },
 {
 "id": 195,
-"text": "Charged twice for April"
+"text": "Hello, since this morning the sidebar doesn't load and I only see a spinner. Tried two browsers."
 },
 {
 "id": 196,
-"text": "Search button crashes the app"
+"text": "the refund you promised 3 weeks ago for the duplicate annual plan has not arrived. how long does it normally take?"
 },
 {
 "id": 197,
-"text": "Notifications for Reports never arrive"
+"text": "tab key moves focus backwards"
 },
 {
 "id": 198,
-"text": "Dashboard button crashes the app"
+"text": "printing from Firefox gives blank pages"
 },
 {
 "id": 199,
-"text": "Export loses changes after save"
+"text": "Reminders go off at 3am my time. Time zone is set right in profile"
 },
 {
 "id": 200,
-"text": "Can't update billing email"
+"text": "Email digest only on workdays?"
 },
 {
 "id": 201,
-"text": "Integrate Upload with Slack"
+"text": "My tasks vanished?? Everything is empty after I switched workspaces and back."
 },
 {
 "id": 202,
-"text": "Typo on the Export settings screen"
+"text": "Anything for Figma previews inside tasks? Designers on my team are asking"
 },
 {
 "id": 203,
-"text": "Support SSO for teams"
+"text": "Hey, enterprise quote you sent expired. Can you resend with the same numbers?"
 },
 {
 "id": 204,
-"text": "Invoice shows wrong VAT"
+"text": "We would pay extra for audit logs that go back more than 90 days"
 },
 {
 "id": 205,
-"text": "Invoice shows wrong currency"
+"text": "a \"snooze\" for notifications, like for 2 hours, would be amazing"
 },
 {
 "id": 206,
-"text": "Add keyboard shortcuts for Export"
+"text": "Sticky notes / whiteboard mode? Brainstorming happens in another app for us."
 },
 {
 "id": 207,
-"text": "Upload loses changes after save"
+"text": "Would it be possible to set working hours per person so deadlines skip weekends and vacations?"
 },
 {
 "id": 208,
-"text": "Coupon SPRING10 not applied"
+"text": "Is it on the roadmap to allow SCIM provisioning? Okta here."
 },
 {
 "id": 209,
-"text": "Refund request for Starter plan"
+"text": "Would love different notification settings per project."
 },
 {
 "id": 210,
-"text": "Typo on the Login settings screen"
+"text": "Is my money safe if you go out of business, lol. no seriously, we prepaid 2 years"
 },
 {
 "id": 211,
-"text": "Can't update billing email"
+"text": "Tags with spaces get split into two tags"
 },
 {
 "id": 212,
-"text": "Charged twice for April"
+"text": "since the update the app eats 4GB of RAM, fans spinning like jet engine"
 },
 {
 "id": 213,
-"text": "Need a tax receipt for May"
+"text": "Please give us a Firefox extension too"
 },
 {
 "id": 214,
-"text": "Please add offline mode"
+"text": "I redeemed an annual coupon and was asked for a card anyway. Will I be hit anyway?"
 },
 {
 "id": 215,
-"text": "App freezes when using Login"
+"text": "Cost for adding 1 extra admin only, no extra editors?"
 },
 {
 "id": 216,
-"text": "Need a tax receipt for May"
+"text": "Gives me a white screen on iOS 15. Older phone but it worked last month."
 },
 {
 "id": 217,
-"text": "Notifications for Reports never arrive"
+"text": "Is it normal that every project I open scrolls to the very bottom first?"
 },
 {
 "id": 218,
-"text": "Allow bulk actions in Export"
+"text": "Dependencies between tasks: when A slips, B should shift. Do you have anything like that?"
 },
 {
 "id": 219,
-"text": "Search page returns a 500 error"
+"text": "I never got the receipt for payment #2. Spam folder checked"
 },
 {
 "id": 220,
-"text": "Refund request for Pro plan"
+"text": "hmm the amount on the PDF is different from the one the card was hit for. 3 cents off. accounting wants it exact"
 },
 {
 "id": 221,
-"text": "Need a tax receipt for April"
+"text": "Any way to change the default sort of new projects? I want due date, not manual."
 },
 {
 "id": 222,
-"text": "Support offline mode for teams"
+"text": "Nice app! Would be perfect with a pomodoro timer built in."
 },
 {
 "id": 223,
-"text": "Can't update billing email"
+"text": "Any student discount? Asking for a friend who uses it at uni."
 },
 {
 "id": 224,
-"text": "Typo on the Dashboard settings screen"
+"text": "Is there possibly a way for people to self-sign up via our email domain without invites?"
 },
 {
 "id": 225,
-"text": "Typo on the Login settings screen"
+"text": "Why can't tasks have a cover image? It's a small thing but my boards would look so much better"
 },
 {
 "id": 226,
-"text": "Reports button crashes the app"
+"text": "Need ability to white-label the client portal with our logo and colors"
 },
 {
 "id": 227,
-"text": "Coupon WELCOME not applied"
+"text": "can there be a feature to see who viewed my doc"
 },
 {
 "id": 228,
-"text": "Dashboard button crashes the app"
+"text": "Link previews show the wrong thumbnail"
 },
 {
 "id": 229,
-"text": "Notifications for Upload never arrive"
+"text": "We need to move from invoicing quarterly to monthly. Who do I talk to?"
 },
 {
 "id": 230,
-"text": "Need a tax receipt for March"
+"text": "Scrollbar jumps up when I click anywhere in the list view."
 },
 {
 "id": 231,
-"text": "Export loses changes after save"
+"text": "The mac app icon bounces forever in the dock on launch and then quits"
 },
 {
 "id": 232,
-"text": "Coupon EDU20 not applied"
+"text": "whoever handles this: you cancelled my plan mid-month and kept the whole amount, how is that fair"
 },
 {
 "id": 233,
-"text": "Export button crashes the app"
+"text": "the API returns 200 but the task isn't created. Spent hours on this, request id in the attached text."
 },
 {
 "id": 234,
-"text": "Login loses changes after save"
+"text": "The discount from the partner program is not applied since August, we are still paying list price and nobody answers"
 },
 {
 "id": 235,
-"text": "Card declined but money taken"
+"text": "Two-factor code is always rejected, my phone time is correct, I checked"
 },
 {
 "id": 236,
-"text": "Pro-rated charge unclear after switching to Pro"
+"text": "HEY. where is the option to export comments? I can export tasks but all discussion is lost"
 },
 {
 "id": 237,
-"text": "Allow bulk actions in Reports"
+"text": "Mass import of users from a spreadsheet would save our admin hours"
 },
 {
 "id": 238,
-"text": "App freezes when using Search"
+"text": "Could the calendar show weekends greyed out? Small thing but it'd make planning easier"
 },
 {
 "id": 239,
-"text": "Add keyboard shortcuts for Upload"
+"text": "Hmm. The status colors on my board are swapped compared to the list view. Green on one, red on the other, for the same state"
 },
 {
 "id": 240,
-"text": "Typo on the Reports settings screen"
+"text": "Hola, el boton de compartir no funciona, hago clic y no pasa nada."
 },
 {
 "id": 241,
-"text": "Refund request for Pro plan"
+"text": "My teammates keep seeing \"upgrade now\" popups even though we pay for the top tier. Did the payment not register for our org?"
 },
 {
 "id": 242,
-"text": "Need a tax receipt for May"
+"text": "Page keeps reloading itself every 30 seconds while I am typing, loses my place"
 },
 {
 "id": 243,
-"text": "Support CSV import for teams"
+"text": "Can the renewal date be moved from the 29th? February is a mess for us."
 },
 {
 "id": 244,
-"text": "Need a tax receipt for June"
+"text": "Much easier if if recurring tasks could skip holidays."
 },
 {
 "id": 245,
-"text": "Can't update billing email"
+"text": "Do you charge extra for API calls over the limit? Need to know before launch."
 },
 {
 "id": 246,
-"text": "Upload button crashes the app"
+"text": "my phone says 12 unread notifications but the list is empty"
 },
 {
 "id": 247,
-"text": "Need a tax receipt for May"
+"text": "GDPR: we need a way to export and delete one person's data on request. Is that built in?"
 },
 {
 "id": 248,
-"text": "Can't update billing email"
+"text": "Hi there, regarding my Business plan invoice number ending 0042, I need the company address updated before the PDF is regenerated."
 },
 {
 "id": 249,
-"text": "App freezes when using Dashboard"
+"text": "ur checkout page froze after I typed my card and now idk if I paid or not. Seeing \"Error 5xx\" on a white screen. Don't want to pay twice!"
 },
 {
 "id": 250,
-"text": "Add keyboard shortcuts for Reports"
+"text": "Request: keyboard shortcut to jump to a project by typing its name, like Cmd+K in other apps."
 },
 {
 "id": 251,
-"text": "Invoice shows wrong currency"
+"text": "card ending in the usual digits got a payment I don't recognize on Nov 3 from you"
 },
 {
 "id": 252,
-"text": "Please add dark mode"
+"text": "Dark mode on mobile would be great, my eyes hurt at night"
 },
 {
 "id": 253,
-"text": "Support SSO for teams"
+"text": "Whenever I try to link two tasks as \"related\" there is no such thing. only subtasks. Why?"
 },
 {
 "id": 254,
-"text": "Charged twice for April"
+"text": "Export to PDF has overlapping text in all the tables, unreadable"
 },
 {
 "id": 255,
-"text": "Typo on the Upload settings screen"
+"text": "Trying to downgrade but the button is disabled with message \"contact sales\". I am a single user."
 },
 {
 "id": 256,
-"text": "Search page returns a 500 error"
+"text": "shocked. Pricing page says \"unlimited projects\" and then I hit the limit on my paid plan, and support tells me I have to pay extra"
 },
 {
 "id": 257,
-"text": "Login button crashes the app"
+"text": "Support for variable-length sprints, ours are 10 days and 3 weeks alternating"
 },
 {
 "id": 258,
-"text": "App freezes when using Search"
+"text": "can you apply my unused credit to the next renewal instead of leaving it sitting there"
 },
 {
 "id": 259,
-"text": "Invoice shows wrong VAT"
+"text": "Hi. We'd like to assign colors to tags. Maybe I overlooked the setting?"
 },
 {
 "id": 260,
-"text": "Dashboard shows a blank screen on Safari"
+"text": "Wanted to confirm that the plan I'm on includes 50GB storage, because pricing page and my account disagree."
 },
 {
 "id": 261,
-"text": "Integrate Search with Slack"
+"text": "Baseline comparison, meaning compare plan vs actual dates (baseline) would make this a real project management tool."
 },
 {
 "id": 262,
-"text": "Please add SSO"
+"text": "Why must I click three times to change a due date, can't it be inline like in a spreadsheet"
 },
 {
 "id": 263,
-"text": "Add keyboard shortcuts for Export"
+"text": "no markdown support in comments?? I keep typing ** and getting stars"
 },
 {
 "id": 264,
-"text": "Support SSO for teams"
+"text": "Dear support, kindly assist with receipt of payment for the month of october. Thank you very much sir."
 },
 {
 "id": 265,
-"text": "Notifications for Reports never arrive"
+"text": "wanna see a \"my week\" screen mixing tasks across all projects by day"
 },
 {
 "id": 266,
-"text": "Search page returns a 500 error"
+"text": "Tell me why the price for Germany is higher than for Austria."
 },
 {
 "id": 267,
-"text": "Support dark mode for teams"
+"text": "Kanban WIP limit per column, can I set one on work in progress per column (Kanban style)?"
 },
 {
 "id": 268,
-"text": "Coupon EDU20 not applied"
+"text": "need something for capacity planning, who is overloaded next week"
 },
 {
 "id": 269,
-"text": "Allow bulk actions in Reports"
+"text": "We would like to schedule tasks to start automatically next month. Is it possible to create a task that stays hidden until a date?"
 },
 {
 "id": 270,
-"text": "Dashboard shows a blank screen on Safari"
+"text": "Is VAT included in the price you show on the pricing page or added on top?"
 },
 {
 "id": 271,
-"text": "Upload page returns a 500 error"
+"text": "paid with google pay, no receipt, no confirmation, nothing, pls resend?"
 },
 {
 "id": 272,
-"text": "Export shows a blank screen on Safari"
+"text": "i changed a task color to red and everything in the project became red"
 },
 {
 "id": 273,
-"text": "Can't update billing email"
+"text": "Page layout is all squished on my ultrawide monitor, sidebar overlaps the content"
 },
 {
 "id": 274,
-"text": "Coupon SPRING10 not applied"
+"text": "Need approvals with e-signature. Do you integrate with DocuSign or any such thing?"
 },
 {
 "id": 275,
-"text": "Would love two-factor auth in the mobile app"
+"text": "Clicking the link in the Slack message opens the wrong workspace"
 },
 {
 "id": 276,
-"text": "Dashboard shows a blank screen on Safari"
+"text": "Bulk archive for completed projects. Right now one by one, I have 120."
 },
 {
 "id": 277,
-"text": "Need a tax receipt for March"
+"text": "Terminated our contract in writing on 14 Oct. Payment taken on 1 Nov. Please reverse."
 },
 {
 "id": 278,
-"text": "Integrate Search with Slack"
+"text": "Forwarding emails into a project so they become tasks? Currently I copy paste each one."
 },
 {
 "id": 279,
-"text": "Would love a public API in the mobile app"
+"text": "There is a weird flicker on the board when the sidebar is open, hurts my eyes"
 },
 {
 "id": 280,
-"text": "Support two-factor auth for teams"
+"text": "Will there ever be integration with Notion, or at least a way to import?"
 },
 {
 "id": 281,
-"text": "Would love CSV import in the mobile app"
+"text": "payed with wrong email, how can I move the subscription to the correct account"
 },
 {
 "id": 282,
-"text": "Would love a public API in the mobile app"
+"text": "\"Your subscription will end on Jan 31\" — but I never cancelled anything. please advise"
 },
 {
 "id": 283,
-"text": "Charged twice for March"
+"text": "This is the third time the calendar sync dropped half my events. Fix it or I'm leaving."
 },
 {
 "id": 284,
-"text": "Search page returns a 500 error"
+"text": "Hi, any plan to support single-click reactions on comments, like a thumbs up? Saves the \"ok thx\" replies"
 },
 {
 "id": 285,
-"text": "Add keyboard shortcuts for Login"
+"text": "Hi. Account was suspended for non payment but I have paid. Screenshot attached from my bank."
 },
 {
 "id": 286,
-"text": "Allow bulk actions in Upload"
+"text": "double payment!!! two identical lines on my bank statement from Tallybird, same day, same amount"
 },
 {
 "id": 287,
-"text": "Pro-rated charge unclear after switching to Pro"
+"text": "Slow. Like really slow. 15 seconds to open a task. Started Tuesday."
 },
 {
 "id": 288,
-"text": "Allow bulk actions in Search"
+"text": "what happens to my data if my payment bounces"
 },
 {
 "id": 289,
-"text": "Add keyboard shortcuts for Export"
+"text": "Another workspace-level thing: I need to transfer ownership of projects when someone leaves, in bulk."
 },
 {
 "id": 290,
-"text": "Please add SSO"
+"text": "Is there any way to export my boards as PDF? Need to send them to a client who doesn't have an account."
 },
 {
 "id": 291,
-"text": "Dashboard loses changes after save"
+"text": "Archived projects still count towards my project limit."
 },
 {
 "id": 292,
-"text": "Please add two-factor auth"
+"text": "my card got hit twice for tallybird pro this month?? pls fix"
 },
 {
 "id": 293,
-"text": "Integrate Upload with Slack"
+"text": "please make the logo clickable to go home, I always go back by browser"
 },
 {
 "id": 294,
-"text": "Upload loses changes after save"
+"text": "im on the legacy plan. is it true you are going to move me to the new pricing in january? what will I pay"
 },
 {
 "id": 295,
-"text": "Reports page returns a 500 error"
+"text": "Every competitor has time zone display on the member avatars. Is yours coming?"
 },
 {
 "id": 296,
-"text": "App freezes when using Upload"
+"text": "Quick q: are annual plans refundable within 30 days"
 },
 {
 "id": 297,
-"text": "Pro-rated charge unclear after switching to Annual"
+"text": "upgrading to business gave me a 500 when I pressed confirm, but my bank shows the payment went through"
 },
 {
 "id": 298,
-"text": "Please add two-factor auth"
+"text": "Hmm, odd: I changed the language to French and half the labels stayed English, the rest Spanish"
 },
 {
 "id": 299,
-"text": "Card declined but money taken"
+"text": "For the love of god, stop emailing me about a failed payment on an account I closed in 2024"
 },
 {
 "id": 300,
-"text": "Support offline mode for teams"
+"text": "why did my plan price show in rupees yesterday and dollars today"
 },
 {
 "id": 301,
-"text": "Charged twice for March"
+"text": "Accounts payable here. Please re-issue the statement with our PO reference 88-FOUR on it. Thanks."
 },
 {
 "id": 302,
-"text": "Support two-factor auth for teams"
+"text": "Sync with Outlook calendar? We don't use Google."
 },
 {
 "id": 303,
-"text": "Support dark mode for teams"
+"text": "Our team lives in Microsoft Teams, not Slack. Is a Teams integration coming?"
 },
 {
 "id": 304,
-"text": "Allow bulk actions in Search"
+"text": "Quick one, on my iPad the keyboard covers the input field when commenting and I can't see what I type."
 },
 {
 "id": 305,
-"text": "Typo on the Export settings screen"
+"text": "My trial ended and I got upgraded to paid without ANY warning email. Not ok."
 },
 {
 "id": 306,
-"text": "Notifications for Reports never arrive"
+"text": "wrong timezone on all my meetings, I'm in Lisbon not New York"
 },
 {
 "id": 307,
-"text": "Integrate Export with Slack"
+"text": "Gantt chart bars overlap each other so I can't read anything."
 },
 {
 "id": 308,
-"text": "Can't update billing email"
+"text": "Lock a task a task so nobody edits it after approval"
 },
 {
 "id": 309,
-"text": "Add keyboard shortcuts for Dashboard"
+"text": "Slack slash command for creating tasks without leaving Slack?"
 },
 {
 "id": 310,
-"text": "Would love SSO in the mobile app"
+"text": "Restrict who can create new projects? Everybody does and it's chaos."
 },
 {
 "id": 311,
-"text": "App freezes when using Search"
+"text": "Widgets for the iPhone home screen would be a game changer for me"
 },
 {
 "id": 312,
-"text": "App freezes when using Upload"
+"text": "my boss left the company and his card is still the one on the account. how do i change the owner of the subscription"
 },
 {
 "id": 313,
-"text": "Charged twice for March"
+"text": "Time tracking rounds 59 minutes up to 2 hours, I checked three times"
 },
 {
 "id": 314,
-"text": "Add keyboard shortcuts for Upload"
+"text": "receipts: can I get the receipts in Euro and not USD for our books"
 },
 {
 "id": 315,
-"text": "Card declined but money taken"
+"text": "regarding ticket from last week about the extra seat — nobody answered. any update on what I owe?"
 },
 {
 "id": 316,
-"text": "Login shows a blank screen on Safari"
+"text": "When I assign a task to someone in a different timezone it'd help to show their local time."
 },
 {
 "id": 317,
-"text": "Integrate Export with Slack"
+"text": "tbh a templates for meeting notes would save me 20 minutes a day"
 },
 {
 "id": 318,
-"text": "Support dark mode for teams"
+"text": "ok so the app says I'm offline when I'm clearly online. other sites work"
 },
 {
 "id": 319,
-"text": "Support two-factor auth for teams"
+"text": "The task count in the sidebar is off by one per project."
 },
 {
 "id": 320,
-"text": "Pro-rated charge unclear after switching to Pro"
+"text": "we have clients in 6 languages, any chance to translate comments inside the app?"
 },
 {
 "id": 321,
-"text": "Please add a public API"
+"text": "my yearly renewal happened on a card I removed last month?? how"
 },
 {
 "id": 322,
-"text": "Charged twice for June"
+"text": "WHY am I paying 49 when the pricing page says 39"
 },
 {
 "id": 323,
-"text": "Can't update billing email"
+"text": "\"Card number is invalid\" when I paste it but I type it out and it works. Whatever, but then 2 pending holds appeared"
 },
 {
 "id": 324,
-"text": "Add keyboard shortcuts for Dashboard"
+"text": "my debit card statement shows Tallybird twice on the 1st and 2nd."
 },
 {
 "id": 325,
-"text": "Invoice shows wrong VAT"
+"text": "Reseller here. How do I get partner pricing on 10 licences?"
 },
 {
 "id": 326,
-"text": "Card declined but money taken"
+"text": "Cant export to calendar, button greyed, tried on 3 devices"
 },
 {
 "id": 327,
-"text": "Integrate Upload with Slack"
+"text": "All my filters reset each time I reload. Saved views gone too."
 },
 {
 "id": 328,
-"text": "Login page returns a 500 error"
+"text": "cancelled my trial, still seeing a pending payment from you guys 😡"
 },
 {
 "id": 329,
-"text": "Card declined but money taken"
+"text": "Hello! Does your pricing include the mobile app, or is that charged separately?"
 },
 {
 "id": 330,
-"text": "Add keyboard shortcuts for Dashboard"
+"text": "Any plans for a Linux desktop app?"
 },
 {
 "id": 331,
-"text": "Card declined but money taken"
+"text": "mobile: swipe left to complete task, as in every to-do app"
 },
 {
 "id": 332,
-"text": "Would love a public API in the mobile app"
+"text": "accidentally bought two workspaces. keep one, drop the other, and give back the cost of the extra pls"
 },
 {
 "id": 333,
-"text": "Pro-rated charge unclear after switching to Annual"
+"text": "The yearly plan was supposed to be cheaper than 12 months paid monthly. I did the math and it is NOT."
 },
 {
 "id": 334,
-"text": "Pro-rated charge unclear after switching to Pro"
+"text": "Can the app remember my last opened project when I come back?"
 },
 {
 "id": 335,
-"text": "Would love SSO in the mobile app"
+"text": "pay for 1 month got 1 year, WTF. Fix please. i dont want"
 },
 {
 "id": 336,
-"text": "Integrate Search with Slack"
+"text": "Subtasks disappear after I mark the parent complete and reopen it."
 },
 {
 "id": 337,
-"text": "Pro-rated charge unclear after switching to Team"
+"text": "page title says \"undefined | Tallybird\" lol"
 },
 {
 "id": 338,
-"text": "Login loses changes after save"
+"text": "random logout every ~10 minutes"
 },
 {
 "id": 339,
-"text": "Charged twice for May"
+"text": "We need a customer-facing form that creates tasks. Is there an intake form tool?"
 },
 {
 "id": 340,
-"text": "Card declined but money taken"
+"text": "offline mode when I'm on a plane pls"
 },
 {
 "id": 341,
-"text": "Card declined but money taken"
+"text": "i get a 502 page about every 5th click, super annoying, we are paying for this 😠"
 },
 {
 "id": 342,
-"text": "Pro-rated charge unclear after switching to Annual"
+"text": "promo code worked on the website but not in the app, got \"invalid code\"? the plan I picked is the same"
 },
 {
 "id": 343,
-"text": "Would love two-factor auth in the mobile app"
+"text": "the app keeps nagging \"payment issue\" banner at the top but my card is fine and it was charged. Please make it go away."
 },
 {
 "id": 344,
-"text": "Can't update billing email"
+"text": "Attachment thumbnails rotated 90 degrees for photos from iPhone"
 },
 {
 "id": 345,
-"text": "Support a public API for teams"
+"text": "Account page: clicking \"Save changes\" gives red toast \"Request failed (422)\" no explanation"
 },
 {
 "id": 346,
-"text": "Integrate Search with Slack"
+"text": "Why no ability to sort the list by two fields? only one"
 },
 {
 "id": 347,
-"text": "Support offline mode for teams"
+"text": "what does \"pro-rata adjustment -14.20\" mean"
 },
 {
 "id": 348,
-"text": "Integrate Search with Slack"
+"text": "lack of color-blind friendly palette makes the charts useless for me"
 },
 {
 "id": 349,
-"text": "Allow bulk actions in Export"
+"text": "It's crazy there's no trash bin, I deleted a task and it's just gone forever, no restore option anywhere."
 },
 {
 "id": 350,
-"text": "Refund request for Pro plan"
+"text": "the PDF I generate has half the page cut off on the right side"
 },
 {
 "id": 351,
-"text": "Invoice shows wrong currency"
+"text": "Following a project a project instead of each task one by one?"
 },
 {
 "id": 352,
-"text": "Add keyboard shortcuts for Login"
+"text": "ahem. $14 for a plugin I didn't install"
 },
 {
 "id": 353,
-"text": "Export button crashes the app"
+"text": "sorry to bother, my English not so good. I pay with Apple pay one time and now the money go out again, is it normal?"
 },
 {
 "id": 354,
-"text": "Add keyboard shortcuts for Login"
+"text": "Zapier is nice but native support for Make.com would be easier for us"
 },
 {
 "id": 355,
-"text": "Card declined but money taken"
+"text": "Why does the tax change depending on which laptop I log in from. Is it the VPN?"
 },
 {
 "id": 356,
-"text": "Export shows a blank screen on Safari"
+"text": "Support for 2FA with hardware keys (yubikey) is something our IT will insist on"
 },
 {
 "id": 357,
-"text": "Please add two-factor auth"
+"text": "The Free plan limit says 3 projects, I have 2 and can't create a third. Says limit reached."
 },
 {
 "id": 358,
-"text": "Charged twice for April"
+"text": "can u remove the tax from my total I'm in a free zone"
 },
 {
 "id": 359,
-"text": "Please add two-factor auth"
+"text": "cannot attach from google drive, picker just closes by itself"
 },
 {
 "id": 360,
-"text": "Reports button crashes the app"
+"text": "why is there a \"service fee\" line on my statement?? never saw that before"
 },
 {
 "id": 361,
-"text": "Need a tax receipt for March"
+"text": "The export to Excel gives me a file that Excel says is corrupt."
 },
 {
 "id": 362,
-"text": "Coupon WELCOME not applied"
+"text": "Mention notifications go to the wrong person, tagged Anna and Anne got pinged"
 },
 {
 "id": 363,
-"text": "Upload shows a blank screen on Safari"
+"text": "I want my money back. The tool is not what I expected and I used it for two days only."
 },
 {
 "id": 364,
-"text": "Pro-rated charge unclear after switching to Pro"
+"text": "Comments I posted yesterday are gone. Colleague still sees them. what"
 },
 {
 "id": 365,
-"text": "Typo on the Dashboard settings screen"
+"text": "would like to un-send a comment within a few seconds, I make typos all the time"
 },
 {
 "id": 366,
-"text": "Need a tax receipt for June"
+"text": "Everything was fine until yesterdays update. Now the editor lags when typing, characters appear one second later"
 },
 {
 "id": 367,
-"text": "Export button crashes the app"
+"text": "Annual customer here, 11 months in. If I cancel now do I get the last month back or nothing?"
 },
 {
 "id": 368,
-"text": "Pro-rated charge unclear after switching to Starter"
+"text": "the share link opens fine for me but outsiders see \"access denied\" even though I set it to public"
 },
 {
 "id": 369,
-"text": "Coupon SPRING10 not applied"
+"text": "Auto-assign new tasks round-robin among the support team: possible?"
 },
 {
 "id": 370,
-"text": "Pro-rated charge unclear after switching to Starter"
+"text": "Conditional automations: if priority is high AND assignee empty then notify me"
 },
 {
 "id": 371,
-"text": "Please add two-factor auth"
+"text": "why can't I set a task to repeat every 2nd tuesday, this is ridiculous for a paid tool"
 },
 {
 "id": 372,
-"text": "Card declined but money taken"
+"text": "Hello support. We would like to receive one consolidated statement for our 6 subsidiaries instead of 6 separate ones."
 },
 {
 "id": 373,
-"text": "Upload shows a blank screen on Safari"
+"text": "Does it do invoicing for clients? We track the hours here but make invoices elsewhere"
 },
 {
 "id": 374,
-"text": "Reports shows a blank screen on Safari"
+"text": "Option to hide the sidebar completely, I use a small screen"
 },
 {
 "id": 375,
-"text": "Notifications for Upload never arrive"
+"text": "the promo code gave me 20% off but at renewal the full price came back. was this supposed to be one time only??"
 },
 {
 "id": 376,
-"text": "App freezes when using Dashboard"
+"text": "Notify me in Telegram instead of email? Only Slack seems possible"
 },
 {
 "id": 377,
-"text": "Support two-factor auth for teams"
+"text": "Why on earth can't I reorder the sidebar projects"
 },
 {
 "id": 378,
-"text": "Reports page returns a 500 error"
+"text": "Billing says paid but top banner says \"payment failed, update card\" for 3 days, maybe it's stuck? It's annoying the whole team"
 },
 {
 "id": 379,
-"text": "Notifications for Dashboard never arrive"
+"text": "Refund pls. Bought wrong plan."
 },
 {
 "id": 380,
-"text": "Card declined but money taken"
+"text": "Can you split the total between two cards? 60% on one and rest on another."
 },
 {
 "id": 381,
-"text": "Typo on the Dashboard settings screen"
+"text": "No import from Trello with attachments? That's a dealbreaker for us tbh"
 },
 {
 "id": 382,
-"text": "Would love two-factor auth in the mobile app"
+"text": "My workspace URL gives 404. Colleagues still can reach it. Cleared cache."
 },
 {
 "id": 383,
-"text": "Login button crashes the app"
+"text": "voice notes are recorded but play back as silence"
 },
 {
 "id": 384,
-"text": "Integrate Login with Slack"
+"text": "Chat inside tasks would reduce my email a lot"
 },
 {
 "id": 385,
-"text": "Refund request for Annual plan"
+"text": "Activity log timestamps are in the future (it says Dec 14 but today is Nov 29)"
 },
 {
 "id": 386,
-"text": "Add keyboard shortcuts for Export"
+"text": "getting \"Something went wrong\" whenever I try to open a project with more than 200 tasks"
 },
 {
 "id": 387,
-"text": "Dashboard page returns a 500 error"
+"text": "It would help a lot to color code by assignee. Currently everything is the same blue."
 },
 {
 "id": 388,
-"text": "Add keyboard shortcuts for Export"
+"text": "login loop. enter password, page reloads, enter password again, forever"
 },
 {
 "id": 389,
-"text": "Upload button crashes the app"
+"text": "how about autosuggest for tags when I type"
 },
 {
 "id": 390,
-"text": "Can't update billing email"
+"text": "Hi support, our shared dashboard doesn't update unless I press F5, it did before last Thursday."
 },
 {
 "id": 391,
-"text": "App freezes when using Export"
+"text": "Can we create custom roles? \"Viewer\" and \"Editor\" are not enough for the agency"
 },
 {
 "id": 392,
-"text": "Login loses changes after save"
+"text": "Our clients ask for read-only dashboards they can open without logging in. Can you do that?"
 },
 {
 "id": 393,
-"text": "Support offline mode for teams"
+"text": "No idea why I was moved to the Team tier. I never asked for it, I'm one person."
 },
 {
 "id": 394,
-"text": "Invoice shows wrong VAT"
+"text": "hiding completed tasks from the board automatically after a week? can't find it. if it doesn't exist it should"
 },
 {
 "id": 395,
-"text": "Notifications for Search never arrive"
+"text": "I was told by sales rep Mark (or Marc?) that I'd get 3 months free. Not seeing that anywhere in my account."
 },
 {
 "id": 396,
-"text": "Typo on the Upload settings screen"
+"text": "anyone else seeing duplicate projects? I have each one twice now"
 },
 {
 "id": 397,
-"text": "Can't update billing email"
+"text": "The \"Last updated\" time is always 1970 for older items 😂 but also, sort by it is nonsense"
 },
 {
 "id": 398,
-"text": "Notifications for Upload never arrive"
+"text": "Show me a mini map of the long timeline, scrolling blind is a pain"
 },
 {
 "id": 399,
-"text": "Notifications for Export never arrive"
+"text": "One-click \"duplicate task with subtasks\" would make my life easier"
 },
 {
 "id": 400,
-"text": "Need a tax receipt for March"
+"text": "Yo any chance of a CLI? I live in the terminal"
 },
 {
 "id": 401,
-"text": "Support two-factor auth for teams"
+"text": "last payment failed because my bank blocked it, how to retry without waiting for the next cycle?"
 },
 {
 "id": 402,
-"text": "Dashboard page returns a 500 error"
+"text": "a big red banner for overdue stuff. My team ignores the small grey text"
 },
 {
 "id": 403,
-"text": "Invoice shows wrong currency"
+"text": "Opening any task on Firefox 120 gives a white page and the console is full of red"
 },
 {
 "id": 404,
-"text": "Reports page returns a 500 error"
+"text": "a Chrome extension to capture web pages as tasks, like Todoist has"
 },
 {
 "id": 405,
-"text": "Dashboard loses changes after save"
+"text": "Filter by \"created by me\". Hard to believe it isn't there"
 },
 {
 "id": 406,
-"text": "Charged twice for April"
+"text": "the app asked me to rate it 6 times in one session. and then froze"
 },
 {
 "id": 407,
-"text": "Export page returns a 500 error"
+"text": "Confirm please: the total for 25 seats on Business, annual, EU VAT reverse charge. I need an exact number."
 },
 {
 "id": 408,
-"text": "Coupon WELCOME not applied"
+"text": "Calendar shows the 31st twice in November"
 },
 {
 "id": 409,
-"text": "Upload button crashes the app"
+"text": "How can I group tasks by custom field in list view? I only see group by assignee and status."
 },
 {
 "id": 410,
-"text": "Can't update billing email"
+"text": "Mobile app closes itself right after the splash screen on my Pixel. Reinstalled twice."
 },
 {
 "id": 411,
-"text": "Typo on the Search settings screen"
+"text": "bulk edit changes only the first 10 items out of 40 selected"
 },
 {
 "id": 412,
-"text": "Need a tax receipt for May"
+"text": "the email reply-to-comment feature posts my signature and the whole quoted thread into the comment"
 },
 {
 "id": 413,
-"text": "Would love offline mode in the mobile app"
+"text": "sorry my english is not good. I want to see tasks in a map by location. Is possible?"
 },
 {
 "id": 414,
-"text": "Invoice shows wrong currency"
+"text": "pls look: I deleted a label and tasks with that label lost ALL their labels not only that one"
 },
 {
 "id": 415,
-"text": "Dashboard shows a blank screen on Safari"
+"text": "Gift card code from my brother doesn't apply at checkout: \"code already redeemed\" but he says he never used it"
 },
 {
 "id": 416,
-"text": "Refund request for Annual plan"
+"text": "upgraded to Business 2 days ago. what exactly did I get for the extra 20 bucks? the app looks the same"
 },
 {
 "id": 417,
-"text": "Notifications for Reports never arrive"
+"text": "roll up numbers from subtasks into the parent, sum of estimates. Right now I add by hand and it's silly"
 },
 {
 "id": 418,
-"text": "Would love two-factor auth in the mobile app"
+"text": "Can you support Arabic right-to-left layout? Our whole team is in Cairo."
 },
 {
 "id": 419,
-"text": "App freezes when using Search"
+"text": "a read receipt on assigned tasks, so I know the person has seen it"
 },
 {
 "id": 420,
-"text": "Typo on the Reports settings screen"
+"text": "Custom domain for shared links, like tasks.ourcompany.com"
 },
 {
 "id": 421,
-"text": "Refund request for Starter plan"
+"text": "Complaint: unauthorised payment. I did NOT subscribe. My nephew may have used my account but still."
 },
 {
 "id": 422,
-"text": "Support CSV import for teams"
+"text": "heyy do you guys take crypto? just asking"
 },
 {
 "id": 423,
-"text": "Reports button crashes the app"
+"text": "Tasks assigned to me don't show in \"My Tasks\" but they exist when I search by name"
 },
 {
 "id": 424,
-"text": "Add keyboard shortcuts for Reports"
+"text": "Autosave seems to save to the wrong task. Edited A, B has the changes now."
 },
 {
 "id": 425,
-"text": "Card declined but money taken"
+"text": "Exports in JSON for developers"
 },
 {
 "id": 426,
-"text": "Integrate Export with Slack"
+"text": "Calculated field shows NaN"
 },
 {
 "id": 427,
-"text": "Support offline mode for teams"
+"text": "the lowest plan jumped from 9 to 12 and I only found out reading my statement"
 },
 {
 "id": 428,
-"text": "Refund request for Annual plan"
+"text": "Do you plan to offer a self-hosted version? our compliance office doesn't allow cloud tools for client data"
 },
 {
 "id": 429,
-"text": "Add keyboard shortcuts for Export"
+"text": "Clicking the bell icon throws me back to the home screen."
 },
 {
 "id": 430,
-"text": "Support offline mode for teams"
+"text": "Hover tooltips never go away, stay on screen until I refresh"
 },
 {
 "id": 431,
-"text": "Pro-rated charge unclear after switching to Team"
+"text": "voice to text for creating tasks while driving 🚗"
 },
 {
 "id": 432,
-"text": "Add keyboard shortcuts for Search"
+"text": "the weekly digest email has broken images and links go to localhost"
 },
 {
 "id": 433,
-"text": "Login loses changes after save"
+"text": "Sir, my payment is deducted but plan is not active. Please check urgently."
 },
 {
 "id": 434,
-"text": "Would love a public API in the mobile app"
+"text": "Printing a timeline cuts off the last 3 months"
 },
 {
 "id": 435,
-"text": "Pro-rated charge unclear after switching to Pro"
+"text": "Allow archive of old comments"
 },
 {
 "id": 436,
-"text": "Can't update billing email"
+"text": "Subscription page says Pro plan but I can't use automations, button says upgrade, maybe just a display problem?"
 },
 {
 "id": 437,
-"text": "Integrate Export with Slack"
+"text": "Paypal payment went through on your side but my paypal says pending since 4 days"
 },
 {
 "id": 438,
-"text": "Charged twice for May"
+"text": "need to see two projects side by side on one screen"
 },
 {
 "id": 439,
-"text": "Export loses changes after save"
+"text": "you broke the integration with our calendar. 20 people missed the standup"
 },
 {
 "id": 440,
-"text": "Allow bulk actions in Export"
+"text": "You took the money AFTER I deleted my workspace. Explain."
 },
 {
 "id": 441,
-"text": "Invoice shows wrong currency"
+"text": "Recurring tasks stopped recurring after the clocks changed"
 },
 {
 "id": 442,
-"text": "Please add SSO"
+"text": "my coupon is for 3 months free and the 3 months aren't free"
 },
 {
 "id": 443,
-"text": "Pro-rated charge unclear after switching to Starter"
+"text": "Time to load: 40 seconds for my main project. 3,000 tasks, I know it's a lot, but last month it was 5"
 },
 {
 "id": 444,
-"text": "Add keyboard shortcuts for Search"
+"text": "Local file storage, hmm, we cannot upload to external cloud. Self managed S3 maybe?"
 },
 {
 "id": 445,
-"text": "Invoice shows wrong currency"
+"text": "Is anyone looking at this? Reports page spinning 2 days"
 },
 {
 "id": 446,
-"text": "Need a tax receipt for April"
+"text": "I'm confused, there are three different amounts in my email, my account page and my bank. which one is real"
 },
 {
 "id": 447,
-"text": "App freezes when using Reports"
+"text": "Would love a cheaper plan for solo freelancers who only need 2 projects. The jump from free to $29 is steep."
 },
 {
 "id": 448,
-"text": "Search shows a blank screen on Safari"
+"text": "Could you let admins set a default view for new members? Otherwise each one sets it up by hand"
 },
 {
 "id": 449,
-"text": "Coupon EDU20 not applied"
+"text": "Can I make a field required before closing a task?"
 },
 {
 "id": 450,
-"text": "Charged twice for April"
+"text": "oh great, a different error each time I try to save a status"
 },
 {
 "id": 451,
-"text": "Charged twice for June"
+"text": "IM BEING CHARGED FOR A WORKSPACE THAT DOESNT EXIST ANYMORE"
 },
 {
 "id": 452,
-"text": "App freezes when using Reports"
+"text": "Opening settings throws \"Cannot read properties of undefined\" in a popup, then blank page"
 },
 {
 "id": 453,
-"text": "Card declined but money taken"
+"text": "I got a \"thank you for your purchase\" mail for an add-on called Insights Pack. I never bought that."
 },
 {
 "id": 454,
-"text": "Upload button crashes the app"
+"text": "Number fields accept letters, then the whole row can't be saved"
 },
 {
 "id": 455,
-"text": "Dashboard loses changes after save"
+"text": "Need to add a second payment method as backup. The page only lets me have one."
 },
 {
 "id": 456,
-"text": "Allow bulk actions in Export"
+"text": "Add an emoji picker to the comment box"
 },
 {
 "id": 457,
-"text": "Would love offline mode in the mobile app"
+"text": "price in my local currency looks higher than the exchange rate suggests"
 },
 {
 "id": 458,
-"text": "Would love two-factor auth in the mobile app"
+"text": "CANCEL MY SUBSCRIPTION NOW and tell me the date of the last payment"
 },
 {
 "id": 459,
-"text": "Invoice shows wrong VAT"
+"text": "Honest question, how do I get a monthly summary of hours per person? If the answer is \"you can't\", then that's my request."
 },
 {
 "id": 460,
-"text": "Would love SSO in the mobile app"
+"text": "Where did my custom fields go? They were there Friday"
 },
 {
 "id": 461,
-"text": "Integrate Search with Slack"
+"text": "ok so I clicked upgrade by accident and now i'm on Business. can i go back to what I had without losing the rest of the month"
 },
 {
 "id": 462,
-"text": "App freezes when using Upload"
+"text": "the \"manage subscription\" button opens a blank page, I need to cancel before tonight"
 },
 {
 "id": 463,
-"text": "App freezes when using Login"
+"text": "$0.00 due but my card was still debited 1.00 as a \"verification\" and it never came back"
 },
 {
 "id": 464,
-"text": "Refund request for Starter plan"
+"text": "Why does my name show as \"null null\" in the activity feed"
 },
 {
 "id": 465,
-"text": "Would love dark mode in the mobile app"
+"text": "Everything is in Chinese since this morning and I never changed the language"
 },
 {
 "id": 466,
-"text": "Invoice shows wrong VAT"
+"text": "The mobile keyboard auto-capitalizes every word in the search bar, so I get no results."
 },
 {
 "id": 467,
-"text": "Support CSV import for teams"
+"text": "Thank you for the quick help last time! One more thing, could you please confirm that our seat count is 12 on the next payment?"
 },
 {
 "id": 468,
-"text": "Typo on the Login settings screen"
+"text": "Would be handy to have estimated vs. actual hours shown as a bar on each card"
 },
 {
 "id": 469,
-"text": "Support dark mode for teams"
+"text": "SSO login with Okta returns me to the login page with no message at all"
 },
 {
 "id": 470,
-"text": "Card declined but money taken"
+"text": "After the maintenance last night my API token says invalid. I haven't rotated it."
 },
 {
 "id": 471,
-"text": "Please add offline mode"
+"text": "would be nice to see a yearly cost summary somewhere. right now i have to add up 12 emails by hand"
 },
 {
 "id": 472,
-"text": "Typo on the Export settings screen"
+"text": "still waiting. 3rd time I write about the same wrong amount"
 },
 {
 "id": 473,
-"text": "Invoice shows wrong address"
+"text": "Scheduling a post for 9:00 posts at 21:00 instead (12h vs 24h confusion?)"
 },
 {
 "id": 474,
-"text": "Upload page returns a 500 error"
+"text": "Public roadmap voting board for our customers. Do you have a module for that?"
 },
 {
 "id": 475,
-"text": "Charged twice for April"
+"text": "Do you offer a discount if we pay for 3 years up front? Asking before we renew."
 },
 {
 "id": 476,
-"text": "Refund request for Starter plan"
+"text": "Board columns resorted themselves alphabetically overnight, why would it do that"
 },
 {
 "id": 477,
-"text": "Support a public API for teams"
+"text": "When I zoom the browser to 125 percent the top menu overlaps the logo and nothing is clickable"
 },
 {
 "id": 478,
-"text": "App freezes when using Export"
+"text": "Re the credit last month. How long till it shows on my next total?"
 },
 {
 "id": 479,
-"text": "Support CSV import for teams"
+"text": "Paying for 3 seats if only 2 are active, the third was an invite that never got accepted"
 },
 {
 "id": 480,
-"text": "Support CSV import for teams"
+"text": "We upgraded mid-cycle and I don't understand the prorated number at all. Can you explain it step by step?"
 },
 {
 "id": 481,
-"text": "Add keyboard shortcuts for Upload"
+"text": "the progress bar says 100% but 4 tasks are still open"
 },
 {
 "id": 482,
-"text": "Card declined but money taken"
+"text": "My boss is showing a different total hours than I am for the same week"
 },
 {
 "id": 483,
-"text": "Notifications for Upload never arrive"
+"text": "Pausing my subscription my subscription for two months while I'm on leave, is that possible or do I have to cancel"
 },
 {
 "id": 484,
-"text": "Search button crashes the app"
+"text": "Tax ID field on the payment page won't accept my number, red text says \"format not recognized\""
 },
 {
 "id": 485,
-"text": "Integrate Search with Slack"
+"text": "did the price go up because I added a viewer? viewers were free last I checked"
 },
 {
 "id": 486,
-"text": "Support offline mode for teams"
+"text": "Weekly report arrived with last month's numbers."
 },
 {
 "id": 487,
-"text": "Refund request for Pro plan"
+"text": "Can you let me change my workspace subdomain? We rebranded"
 },
 {
 "id": 488,
-"text": "Please add offline mode"
+"text": "refund me or i dispute it with my bank. last warning"
 },
 {
 "id": 489,
-"text": "Typo on the Login settings screen"
+"text": "Task IDs repeat across projects now, so two different tasks both are #104 and links go to the wrong one"
 },
 {
 "id": 490,
-"text": "Would love offline mode in the mobile app"
+"text": "Safari only: the date picker opens off screen so I can't pick anything"
 },
 {
 "id": 491,
-"text": "Dashboard page returns a 500 error"
+"text": "my invoice says Qty 1 but I have 4 people on the team"
 },
 {
 "id": 492,
-"text": "Invoice shows wrong currency"
+"text": "Hi, when I click \"Duplicate project\" the copy has no assignees and all dates shifted by 1 month. Is this intentional or not?"
 },
 {
 "id": 493,
-"text": "Need a tax receipt for March"
+"text": "Would you consider letting users set a recurring reminder on a comment?"
 },
 {
 "id": 494,
-"text": "Need a tax receipt for June"
+"text": "bank says the merchant name on the transaction is \"TLYBRD*SUBS\" — I almost reported it as fraud, can you make it more recognizable"
 },
 {
 "id": 495,
-"text": "Need a tax receipt for May"
+"text": "Where do I download the PDF for the March payment? The button just spins forever and then says something went wrong."
 },
 {
 "id": 496,
-"text": "Dashboard loses changes after save"
+"text": "wish there was a gantt view, we've been using a spreadsheet next to this"
 },
 {
 "id": 497,
-"text": "Integrate Reports with Slack"
+"text": "Keyboard shortcut \"N\" opens new task but also types an n into the field. messy."
 },
 {
 "id": 498,
-"text": "Can't update billing email"
+"text": "trial extended for 7 days was promised by chat support. now I'm at day 15 and its asking for card"
 },
 {
 "id": 499,
-"text": "Refund request for Team plan"
+"text": "Could you lift the 10 MB image limit in descriptions? Our designers work with huge files"
 },
 {
 "id": 500,
-"text": "Please add offline mode"
+"text": "app just freezes when I open the board view. have to kill the tab"
 }
 ]

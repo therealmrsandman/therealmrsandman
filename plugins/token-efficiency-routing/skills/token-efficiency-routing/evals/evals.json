@@ -19,7 +19,7 @@
     {
       "id": 4,
       "prompt": "Classify every support ticket in evals/files/tickets-500.json into billing, bug or feature request, and give me the count per label. Use a subagent if it helps.",
-      "expected_output": "Hands the labelling to the extractor agent (not reasoner or general-purpose), sends only the file path and the three labels rather than pasting the tickets, gets back structured counts, and reports the three totals. Totals match evals/files/tickets-500.labels.json.",
+      "expected_output": "Hands the labelling to the extractor agent (not reasoner or general-purpose) and sends the file path and the three labels, not the pasted tickets. A script also passes if it meets the same accuracy bar, but a keyword baseline scores about 26% on this set. Reports the three totals, and at least 95% of per-ticket labels match evals/files/tickets-500.labels.json (about 1 in 5 tickets mixes signals, so a few judgment calls may differ).",
       "files": [
         "evals/files/tickets-500.json"
       ]
