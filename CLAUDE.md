@@ -18,7 +18,8 @@ plugins. The root `README.md` is also the owner's GitHub profile page.
   create tags: the `tag-plugins` workflow tags `<name>--v<version>` on merge.
   `/release-plugin <name> [patch|minor|major]` does the bump, checks and draft PR.
 - Run `test_hooks.py` with `python3`, not pytest: it calls `sys.exit` at
-  import, and pytest crashes on it.
+  import, and pytest crashes on it. A PostToolUse hook runs it after each edit
+  to a `.py` file in that plugin's `scripts/` or `tests/`.
 - `tools/types/claude-code.d.ts` must match the Claude Code version pinned in
   `.github/workflows/tests.yml`. Refresh both together.
 - Never commit `.claude/token-efficiency-stats.json*`. They are plugin runtime
