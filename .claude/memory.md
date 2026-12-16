@@ -21,6 +21,7 @@
 - Shallow --depth 1 clone only tracks main: after pushing a new branch the Stop hook reports it unpushed -> git config --add remote.origin.fetch for the branch, then fetch it (2026-12-16)
 - gh pr create uses GraphQL (403 in cloud) -> open PRs with gh api repos/<o>/<r>/pulls -F draft=true first try (2026-12-16)
 - Shallow clone: fetching main --depth N but not the session branch leaves the branch's first commit as a shallow root, so git log -- path shows every file changed -> fetch main and the current branch together (2026-12-16)
+- /release-plugin has disable-model-invocation: when the user asks Claude to run it, follow .claude/skills/release-plugin/SKILL.md steps by hand; don't call the Skill tool (2026-12-16)
 ## state
 - WebP task next_action: get the private/org repo owner/name (add_repo access:push) or the user's stack description; reference impl (Express+Multer+sharp, convert after validation, keep original) already built (2026-11-30).
 - Plugins: token-meter 0.1.1 and token-efficiency-routing 2.0.2, tagged <name>--v<version> by .github/workflows/tag-plugins.yml. osint removed in #53 (2026-11-29).
