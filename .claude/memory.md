@@ -23,7 +23,7 @@
 - Shallow clone: fetching main --depth N but not the session branch leaves the branch's first commit as a shallow root, so git log -- path shows every file changed -> fetch main and the current branch together (2026-12-16)
 - /release-plugin has disable-model-invocation: when the user asks Claude to run it, follow .claude/skills/release-plugin/SKILL.md steps by hand; don't call the Skill tool (2026-12-16)
 - add_repo push_check "refused" means the push will 403 even when gh api shows push:true; reconnecting the account or adding the repo to the Claude GitHub App mid-session did not fix it -> ask for App access first, then start a new session with the repo selected (2026-12-16)
-- gh api writes to git/blobs, trees, refs 403 through the session proxy ('use git push') -> no REST workaround for a refused push; a new session doesn't help either until the App covers the repo; have the user push the patch (2026-12-16)
+- gh api writes to git/blobs, trees, refs 403 through the session proxy ('use git push') -> no REST workaround for a refused push; App access can take a while to apply; a new session with the repo attached (create_session source_url) then pushes fine (2026-12-16)
 
 ## state
 - WebP task next_action: get the private/org repo owner/name (add_repo access:push) or the user's stack description; reference impl (Express+Multer+sharp, convert after validation, keep original) already built (2026-11-30).
@@ -31,4 +31,4 @@
 - Guards: tools/check_plugins.py (plugin-metadata CI job and .githooks/pre-commit) keeps plugin.json, marketplace.json, README, tests.yml and the pinned types copy in sync (2026-11-29).
 - Repo has CLAUDE.md and a PostToolUse hook (.claude/hooks/check-plugins.sh) running tools/check_plugins.py after edits to plugin metadata paths (2026-12-16).
 - PR #63 squash-merged as 9fb0973 (2026-12-16): hooks (block-generated, check-plugins, two test hooks), CLAUDE.md, /release-plugin. Branch claude/check-plugins-hook-claude-md left for the user to delete. token-efficiency-routing bumped to 2.1.0 (minor: evals #60, #61) in PR #64. next_action: merge #64; tag-plugins then creates token-efficiency-routing--v2.1.0 and its release (2026-12-16).
-- bookish-fortnight osint-only marketplace (mrsandman-osint, osint 0.1.1): pushes 403 from this session AND a fresh session with the repo attached, so the Claude GitHub App still lacks the repo. next_action: user pushes the patch from their machine or fixes App repo access (2026-12-16)
+- bookish-fortnight osint-only marketplace (mrsandman-osint, osint 0.1.1): draft PR therealmrsandman/bookish-fortnight#1 opened by child session session_019bMUyYqPq8KzoazkcCQZNx once App access took effect (~20 min after granting). next_action: CI green, then user merges (2026-12-16)
