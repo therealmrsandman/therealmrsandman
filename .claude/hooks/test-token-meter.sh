@@ -3,6 +3,7 @@
 # types, run the same checks as its CI job: `claude plugin test .` in the
 # plugin, then the pinned tsc type check from the repo root.
 # Exit 2 sends the failures back to Claude. Other edits exit 0 at once.
+# On failure, the shared report-failures.sh lists every failing test first.
 # Takes about 2-5 seconds (the first tsc run also downloads TypeScript).
 set -uo pipefail
 
@@ -15,8 +16,10 @@ rel="${file#"$root"/}"
 
 echo "$rel" | grep -qE '^(plugins/token-meter/(hooks/|types/|tsconfig\.json$)|tools/types/|tools/tsconfig\.token-meter\.json$)' || exit 0
 
+. "$root/.claude/hooks/report-failures.sh"
+
 fail() {
-  echo "$1" | grep -vE '^\(pass\)|^npm notice' | tail -n 40 >&2
+  report_failures "$1" '^\(fail\)|error TS[0-9]+'
   echo "$2 failed after editing $rel. Fix it before going on." >&2
   exit 2
 }
