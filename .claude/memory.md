@@ -20,5 +20,6 @@
 - WebP task: therealmrsandman/therealmrsandman and the user's other public repo have no upload code; gh GH_TOKEN invalid, GraphQL 403 in cloud sessions (use gh api REST); stop searching public repos (2026-11-30)
 ## state
 - WebP task next_action: get the private/org repo owner/name (add_repo access:push) or the user's stack description; reference impl (Express+Multer+sharp, convert after validation, keep original) already built (2026-11-30).
-- Plugins: token-meter 0.1.0 and token-efficiency-routing 2.0.1, tagged <name>--v<version> by .github/workflows/tag-plugins.yml. osint removed in #53 (2026-11-29).
+- Plugins: token-meter 0.1.1 and token-efficiency-routing 2.0.2, tagged <name>--v<version> by .github/workflows/tag-plugins.yml. osint removed in #53 (2026-11-29).
 - Guards: tools/check_plugins.py (plugin-metadata CI job and .githooks/pre-commit) keeps plugin.json, marketplace.json, README, tests.yml and the pinned types copy in sync (2026-11-29).
+- Repo has CLAUDE.md and a PostToolUse hook (.claude/hooks/check-plugins.sh) running tools/check_plugins.py after edits to plugin metadata paths (2026-12-16).
