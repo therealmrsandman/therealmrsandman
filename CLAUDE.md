@@ -16,6 +16,7 @@ plugins. The root `README.md` is also the owner's GitHub profile page.
   and as the `plugin-metadata` CI job.
 - Bump `version` in the plugin's `plugin.json` for every plugin change. Don't
   create tags: the `tag-plugins` workflow tags `<name>--v<version>` on merge.
+  `/release-plugin <name> [patch|minor|major]` does the bump, checks and draft PR.
 - Run `test_hooks.py` with `python3`, not pytest: it calls `sys.exit` at
   import, and pytest crashes on it.
 - `tools/types/claude-code.d.ts` must match the Claude Code version pinned in
