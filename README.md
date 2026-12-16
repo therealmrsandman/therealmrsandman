@@ -29,6 +29,15 @@ Add the marketplace in Claude Code:
 /plugin marketplace add therealmrsandman/therealmrsandman
 ```
 
+### 🔎 Looking for osint?
+
+The evidence-first OSINT plugin has its own marketplace, [mrsandman-osint](https://github.com/therealmrsandman/bookish-fortnight), so it never clashes with this one:
+
+```
+/plugin marketplace add therealmrsandman/bookish-fortnight
+/plugin install osint@mrsandman-osint
+```
+
 ## 🤝 Let’s connect
 
 - 💬 Got advice for a beginner? Start a [discussion](https://github.com/therealmrsandman/therealmrsandman/discussions) or open an [issue](https://github.com/therealmrsandman/therealmrsandman/issues).
