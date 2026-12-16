@@ -22,7 +22,7 @@
 - gh pr create uses GraphQL (403 in cloud) -> open PRs with gh api repos/<o>/<r>/pulls -F draft=true first try (2026-12-16)
 - Shallow clone: fetching main --depth N but not the session branch leaves the branch's first commit as a shallow root, so git log -- path shows every file changed -> fetch main and the current branch together (2026-12-16)
 - /release-plugin has disable-model-invocation: when the user asks Claude to run it, follow .claude/skills/release-plugin/SKILL.md steps by hand; don't call the Skill tool (2026-12-16)
-- add_repo push_check "refused" means the push will 403 even when gh api shows push:true; reconnecting the account is not enough -> ask the user to add the repo to the Claude GitHub App before doing the work (2026-12-16)
+- add_repo push_check "refused" means the push will 403 even when gh api shows push:true; reconnecting the account or adding the repo to the Claude GitHub App mid-session did not fix it -> ask for App access first, then start a new session with the repo selected (2026-12-16)
 
 ## state
 - WebP task next_action: get the private/org repo owner/name (add_repo access:push) or the user's stack description; reference impl (Express+Multer+sharp, convert after validation, keep original) already built (2026-11-30).
@@ -30,4 +30,4 @@
 - Guards: tools/check_plugins.py (plugin-metadata CI job and .githooks/pre-commit) keeps plugin.json, marketplace.json, README, tests.yml and the pinned types copy in sync (2026-11-29).
 - Repo has CLAUDE.md and a PostToolUse hook (.claude/hooks/check-plugins.sh) running tools/check_plugins.py after edits to plugin metadata paths (2026-12-16).
 - PR #63 squash-merged as 9fb0973 (2026-12-16): hooks (block-generated, check-plugins, two test hooks), CLAUDE.md, /release-plugin. Branch claude/check-plugins-hook-claude-md left for the user to delete. token-efficiency-routing bumped to 2.1.0 (minor: evals #60, #61) in PR #64. next_action: merge #64; tag-plugins then creates token-efficiency-routing--v2.1.0 and its release (2026-12-16).
-- bookish-fortnight osint-only marketplace (mrsandman-osint, osint 0.1.1): committed 55c2254 on claude/osint-only-marketplace in a session clone, push 403 persisted after account reconnect. next_action: after the user adds bookish-fortnight to the Claude GitHub App, redo or apply the patch, push, open draft PR via gh api -F draft=true (2026-12-16)
+- bookish-fortnight osint-only marketplace (mrsandman-osint, osint 0.1.1): committed 55c2254 on claude/osint-only-marketplace in a session clone, push 403 persisted after account reconnect and App access. next_action: in a new session with bookish-fortnight selected, redo the 10 steps, push, open draft PR via gh api -F draft=true (2026-12-16)
