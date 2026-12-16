@@ -21,9 +21,10 @@
 - Shallow --depth 1 clone only tracks main: after pushing a new branch the Stop hook reports it unpushed -> git config --add remote.origin.fetch for the branch, then fetch it (2026-12-16)
 - gh pr create uses GraphQL (403 in cloud) -> open PRs with gh api repos/<o>/<r>/pulls -F draft=true first try (2026-12-16)
 - Shallow clone: fetching main --depth N but not the session branch leaves the branch's first commit as a shallow root, so git log -- path shows every file changed -> fetch main and the current branch together (2026-12-16)
+- /release-plugin has disable-model-invocation: when the user asks Claude to run it, follow .claude/skills/release-plugin/SKILL.md steps by hand; don't call the Skill tool (2026-12-16)
 ## state
 - WebP task next_action: get the private/org repo owner/name (add_repo access:push) or the user's stack description; reference impl (Express+Multer+sharp, convert after validation, keep original) already built (2026-11-30).
 - Plugins: token-meter 0.1.1 and token-efficiency-routing 2.0.2, tagged <name>--v<version> by .github/workflows/tag-plugins.yml. osint removed in #53 (2026-11-29).
 - Guards: tools/check_plugins.py (plugin-metadata CI job and .githooks/pre-commit) keeps plugin.json, marketplace.json, README, tests.yml and the pinned types copy in sync (2026-11-29).
 - Repo has CLAUDE.md and a PostToolUse hook (.claude/hooks/check-plugins.sh) running tools/check_plugins.py after edits to plugin metadata paths (2026-12-16).
-- PR #63 (draft, branch claude/check-plugins-hook-claude-md): check-plugins hook, token-efficiency-routing test hook (~1.4s), token-meter test+tsc hook (~3.5s), PreToolUse block-generated hook, CLAUDE.md, /release-plugin skill (.claude/skills/release-plugin, bump.py tested). token-efficiency-routing has unreleased #60 and #61 since v2.0.2. next_action: user decides whether to merge #63, then /release-plugin token-efficiency-routing (2026-12-16).
+- PR #63 squash-merged as 9fb0973 (2026-12-16): hooks (block-generated, check-plugins, two test hooks), CLAUDE.md, /release-plugin. Branch claude/check-plugins-hook-claude-md left for the user to delete. token-efficiency-routing bumped to 2.1.0 (minor: evals #60, #61) in PR #64. next_action: merge #64; tag-plugins then creates token-efficiency-routing--v2.1.0 and its release (2026-12-16).
