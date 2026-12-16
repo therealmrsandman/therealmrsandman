@@ -26,6 +26,10 @@ plugins. The root `README.md` is also the owner's GitHub profile page.
   `.github/workflows/tests.yml`. Refresh both together.
 - Never commit `.claude/token-efficiency-stats.json*`. They are plugin runtime
   files and are gitignored.
+- Generated files are blocked from Edit/Write by a PreToolUse hook
+  (`.claude/hooks/block-generated.sh`): `plugins/*/.claude-plugin/types/`,
+  `tools/types/claude-code.d.ts` (refresh by copying it with Bash), the
+  stats files and `__pycache__`.
 - `.claude/memory.md` holds lessons and working state from past sessions. Read
   it at the start of a task.
 
