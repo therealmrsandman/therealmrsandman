@@ -19,7 +19,9 @@ plugins. The root `README.md` is also the owner's GitHub profile page.
   `/release-plugin <name> [patch|minor|major]` does the bump, checks and draft PR.
 - Run `test_hooks.py` with `python3`, not pytest: it calls `sys.exit` at
   import, and pytest crashes on it. A PostToolUse hook runs it after each edit
-  to a `.py` file in that plugin's `scripts/` or `tests/`.
+  to a `.py` file in that plugin's `scripts/` or `tests/`. Another runs the
+  token-meter tests and type check after edits to its `hooks/`, `types/` or
+  tsconfig files, or to `tools/types/`.
 - `tools/types/claude-code.d.ts` must match the Claude Code version pinned in
   `.github/workflows/tests.yml`. Refresh both together.
 - Never commit `.claude/token-efficiency-stats.json*`. They are plugin runtime
